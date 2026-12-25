@@ -1,0 +1,7 @@
+build/
+tools/
+__pycache__/
+.venv/
+*.jou
+*.pb
+*.wdb
