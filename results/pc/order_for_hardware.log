@@ -1,0 +1,13 @@
+A: build/chess
+B: build/chess-m1
+limit: tc=0.5+0.005, games: 800
+Results of A vs B (0.5+0.005, NULL, 16MB, openings.epd):
+Elo: 15.65 +/- 18.40, nElo: 20.51 +/- 24.08
+LOS: 95.25 %, DrawRatio: 40.00 %, PairsRatio: 1.20
+Games: 800, Wins: 277, Losses: 241, Draws: 282, Points: 418.0 (52.25 %)
+Ptnml(0-2): [31, 78, 160, 86, 45], WL/DD Ratio: 1.71
+--------------------------------------------------
+Finished match
+Total Time: 00:01:15 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

@@ -1,0 +1,13 @@
+A: build/v_lmp
+B: build/v_base
+limit: nodes=5000 tc=inf, games: 120
+Results of A vs B (5000 nodes, NULL, 16MB, openings.epd):
+Elo: -254.73 +/- 62.69, nElo: -361.70 +/- 62.16
+LOS: 0.00 %, DrawRatio: 21.67 %, PairsRatio: 0.02
+Games: 120, Wins: 12, Losses: 87, Draws: 21, Points: 22.5 (18.75 %)
+Ptnml(0-2): [30, 16, 13, 1, 0], WL/DD Ratio: 5.50
+--------------------------------------------------
+Finished match
+Total Time: 00:01:30 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

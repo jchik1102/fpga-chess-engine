@@ -1,0 +1,13 @@
+A: build/virtual1
+B: build/virtual0
+limit: nodes=5000 tc=inf, games: 200
+Results of A vs B (5000 nodes, NULL, 16MB, openings.epd):
+Elo: 132.94 +/- 46.82, nElo: 151.73 +/- 48.15
+LOS: 100.00 %, DrawRatio: 27.00 %, PairsRatio: 3.29
+Games: 200, Wins: 114, Losses: 41, Draws: 45, Points: 136.5 (68.25 %)
+Ptnml(0-2): [3, 14, 27, 19, 37], WL/DD Ratio: 3.50
+--------------------------------------------------
+Finished match
+Total Time: 00:00:23 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

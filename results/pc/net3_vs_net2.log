@@ -1,0 +1,13 @@
+A: build/net3
+B: build/net2
+limit: nodes=20000 tc=inf, games: 1200
+Results of A vs B (20000 nodes, NULL, 16MB, openings.epd):
+Elo: 27.85 +/- 17.85, nElo: 30.84 +/- 19.66
+LOS: 99.89 %, DrawRatio: 31.00 %, PairsRatio: 1.29
+Games: 1200, Wins: 514, Losses: 418, Draws: 268, Points: 648.0 (54.00 %)
+Ptnml(0-2): [74, 107, 186, 115, 118], WL/DD Ratio: 7.09
+--------------------------------------------------
+Finished match
+Total Time: 00:01:03 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

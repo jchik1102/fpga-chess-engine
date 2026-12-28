@@ -1,0 +1,14 @@
+engine: 766606b, openings seed 22, A: network build/nn/curve280/network.c, B: engine/network.c
+A: build/net_curve280
+B: build/net_curve280_base
+limit: nodes=15000 tc=inf, games: 1500
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: -3.47 +/- 13.93, nElo: -4.39 +/- 17.58
+LOS: 31.24 %, DrawRatio: 35.33 %, PairsRatio: 0.95
+Games: 1500, Wins: 483, Losses: 498, Draws: 519, Points: 742.5 (49.50 %)
+Ptnml(0-2): [77, 172, 265, 161, 75], WL/DD Ratio: 1.85
+--------------------------------------------------
+Finished match
+Total Time: 00:18:56 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

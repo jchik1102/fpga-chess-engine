@@ -1,0 +1,14 @@
+engine: 58b8846, openings seed 21, all with: , A with: -DLOW_SPARE=1 -DLOW_LATE=3 -DDELTA=120
+A: build/t_bundle
+B: build/t_base
+limit: nodes=15000 tc=inf, games: 3000
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: 8.92 +/- 9.39, nElo: 11.81 +/- 12.43
+LOS: 96.87 %, DrawRatio: 37.00 %, PairsRatio: 1.10
+Games: 3000, Wins: 967, Losses: 890, Draws: 1143, Points: 1538.5 (51.28 %)
+Ptnml(0-2): [113, 336, 555, 353, 143], WL/DD Ratio: 1.44
+--------------------------------------------------
+Finished match
+Total Time: 01:17:45 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

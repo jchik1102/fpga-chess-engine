@@ -1,0 +1,13 @@
+A: build/chess
+B: tools/stockfish/stockfish/stockfish-linux-x86-64-universal
+limit: tc=0.5+0.005, games: 200
+Results of A vs B (0.5+0.005, NULL - 1t, 16MB, openings.epd):
+Elo: -798.25 +/- -nan, nElo: -1992.55 +/- 48.15
+LOS: 0.00 %, DrawRatio: 1.00 %, PairsRatio: 0.00
+Games: 200, Wins: 1, Losses: 197, Draws: 2, Points: 2.0 (1.00 %)
+Ptnml(0-2): [97, 2, 1, 0, 0], WL/DD Ratio: inf
+--------------------------------------------------
+Finished match
+Total Time: 00:00:16 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

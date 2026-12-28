@@ -1,0 +1,29 @@
+simulated board (Verilator), bench depth 4
+bench 0 g1f3 10 884
+bench 1 d5e6 16 4295
+bench 2 b4f4 102 1107
+bench 3 c4c5 -420 1949
+bench 4 d7c8q 529 459
+bench 5 c3d5 64 4609
+bench 6 a4a3 360 517
+bench 7 d6d8 -18 1424
+bench total 15244 nodes 1851 ms
+counter cycles 92612585
+counter retired 49848798
+counter mem_wait 16488938
+counter arith_wait 1468484
+counter fetch_wait 23854807
+counter load_use 4967987
+counter redirect 3029201
+counter i_access 11557
+counter i_miss 37
+counter i_uncached 0
+counter d_access 625588
+counter d_miss 3040
+counter d_uncached 0
+counter d_write 607388
+counter branch 10742874
+counter mispredict 3029201
+cycles per node 6075, nodes per second at 50 MHz 8230, CPI 1.86
+(cycles include clearing the hash table for each position)
+BOARD_CHECK_PASS: 8 of 8 positions equal the PC's

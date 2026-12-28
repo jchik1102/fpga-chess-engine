@@ -1,0 +1,29 @@
+Quartus fits, MAX 10 10M50DAF484C7G, 50 MHz. Slack is the worst of all corners.
+
+without the chess hardware, fitter seed 4
+  logic elements 22,677 / 49,760 ( 46 % )
+  M9K blocks     81 / 182 ( 45 % )
+  50 MHz setup slack +0.531 ns
+  50 MHz hold slack +0.148 ns
+  50 MHz recovery slack +13.362 ns
+  50 MHz removal slack +1.334 ns
+  SDRAM pins setup slack +12.425 ns
+  SDRAM pins hold slack +2.575 ns
+  JTAG setup slack +17.733 ns
+  JTAG hold slack +0.147 ns
+  JTAG recovery slack +48.633 ns
+  JTAG removal slack +0.480 ns
+
+with the chess hardware, network of 64, fitter seed 4
+  logic elements 37,109 / 49,760 ( 75 % )
+  M9K blocks     176 / 182 ( 97 % )
+  50 MHz setup slack +0.653 ns
+  50 MHz hold slack +0.130 ns
+  50 MHz recovery slack +13.757 ns
+  50 MHz removal slack +1.515 ns
+  SDRAM pins setup slack +12.425 ns
+  SDRAM pins hold slack +2.575 ns
+  JTAG setup slack +15.643 ns
+  JTAG hold slack +0.147 ns
+  JTAG recovery slack +48.812 ns
+  JTAG removal slack +0.470 ns

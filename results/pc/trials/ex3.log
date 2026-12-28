@@ -1,0 +1,13 @@
+A: build/t_ex3
+B: build/t_base
+limit: nodes=15000 tc=inf, games: 800
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: 2.17 +/- 19.11, nElo: 2.74 +/- 24.08
+LOS: 58.82 %, DrawRatio: 35.00 %, PairsRatio: 1.02
+Games: 800, Wins: 267, Losses: 262, Draws: 271, Points: 402.5 (50.31 %)
+Ptnml(0-2): [39, 90, 140, 89, 42], WL/DD Ratio: 2.04
+--------------------------------------------------
+Finished match
+Total Time: 00:20:43 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

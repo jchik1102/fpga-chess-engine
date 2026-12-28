@@ -1,0 +1,14 @@
+engine: 96bda68, openings seed 23, A: network build/nn/long2/network.c, B: engine/network.c
+A: build/net_long2
+B: build/net_long2_base
+limit: nodes=15000 tc=inf, games: 1500
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: -0.23 +/- 14.40, nElo: -0.28 +/- 17.58
+LOS: 48.74 %, DrawRatio: 32.80 %, PairsRatio: 1.00
+Games: 1500, Wins: 508, Losses: 509, Draws: 483, Points: 749.5 (49.97 %)
+Ptnml(0-2): [84, 168, 246, 169, 83], WL/DD Ratio: 2.37
+--------------------------------------------------
+Finished match
+Total Time: 00:10:34 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

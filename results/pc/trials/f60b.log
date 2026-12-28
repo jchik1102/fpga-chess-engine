@@ -1,0 +1,13 @@
+A: build/t_f60b
+B: build/t_base
+limit: nodes=15000 tc=inf, games: 600
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: -1.16 +/- 20.89, nElo: -1.54 +/- 27.80
+LOS: 45.67 %, DrawRatio: 36.33 %, PairsRatio: 0.93
+Games: 600, Wins: 184, Losses: 186, Draws: 230, Points: 299.0 (49.83 %)
+Ptnml(0-2): [22, 77, 109, 65, 27], WL/DD Ratio: 1.48
+--------------------------------------------------
+Finished match
+Total Time: 00:19:28 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

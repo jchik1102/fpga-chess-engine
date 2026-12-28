@@ -1,0 +1,23 @@
+71650974 training positions, 524288 held back
+     1 s, epoch 0,     0.0 M positions, loss 0.042130, held back 0.009862
+   210 s, epoch 2,   182.4 M positions, loss 0.017521, held back 0.003087
+   420 s, epoch 5,   381.2 M positions, loss 0.016145, held back 0.003048
+   630 s, epoch 8,   585.9 M positions, loss 0.015864, held back 0.002989
+   840 s, epoch 11,   793.0 M positions, loss 0.015663, held back 0.002969
+  1050 s, epoch 14,  1010.1 M positions, loss 0.015529, held back 0.002936
+  1260 s, epoch 17,  1244.2 M positions, loss 0.015433, held back 0.002910
+  1470 s, epoch 20,  1481.5 M positions, loss 0.015350, held back 0.002916
+  1680 s, epoch 23,  1700.4 M positions, loss 0.015294, held back 0.002902
+  1890 s, epoch 26,  1920.9 M positions, loss 0.015238, held back 0.002937
+  2100 s, epoch 29,  2138.5 M positions, loss 0.015184, held back 0.002885
+  2310 s, epoch 32,  2346.3 M positions, loss 0.015136, held back 0.002882
+  2520 s, epoch 35,  2556.1 M positions, loss 0.015104, held back 0.002882
+  2730 s, epoch 38,  2773.5 M positions, loss 0.015044, held back 0.002876
+  2940 s, epoch 41,  2979.6 M positions, loss 0.015015, held back 0.002871
+  3150 s, epoch 44,  3188.9 M positions, loss 0.014972, held back 0.002860
+  3360 s, epoch 47,  3399.1 M positions, loss 0.014949, held back 0.002855
+  3570 s, epoch 50,  3609.5 M positions, loss 0.014921, held back 0.002854
+  3780 s, epoch 53,  3817.7 M positions, loss 0.014899, held back 0.002853
+  3990 s, epoch 56,  4027.2 M positions, loss 0.014889, held back 0.002851
+  4200 s, epoch 59,  4237.0 M positions, loss 0.014884, held back 0.002852
+TRAINED 4237 M positions, held back 0.002852

@@ -1,0 +1,14 @@
+engine: c2c0ef9 with changes, openings seed 12, all with: , A with: -DLOW_TOP=0
+A: build/t_hist0long
+B: build/t_base
+limit: nodes=60000 tc=inf, games: 800
+Results of A vs B (60000 nodes, NULL, 16MB, openings.epd):
+Elo: -55.18 +/- 17.22, nElo: -78.54 +/- 24.08
+LOS: 0.00 %, DrawRatio: 39.50 %, PairsRatio: 0.43
+Games: 800, Wins: 166, Losses: 292, Draws: 342, Points: 337.0 (42.12 %)
+Ptnml(0-2): [46, 123, 158, 57, 16], WL/DD Ratio: 0.95
+--------------------------------------------------
+Finished match
+Total Time: 00:38:18 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

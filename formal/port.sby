@@ -1,0 +1,19 @@
+# SymbiYosys tasks for the bus wrapper of the chess hardware.
+[tasks]
+prove
+cover
+[options]
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 20
+[engines]
+smtbmc
+[script]
+read_verilog -sv -formal soc_pkg.sv chess_pkg.sv tensor_port.sv port_formal.sv
+prep -top port_formal
+[files]
+build/formal_pkg/soc_pkg.sv
+rtl/chess_pkg.sv
+build/formal_pkg/tensor_port.sv
+formal/port_formal.sv

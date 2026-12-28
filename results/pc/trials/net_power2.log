@@ -1,0 +1,13 @@
+A: build/net_power2
+B: build/net_power2_base
+limit: nodes=15000 tc=inf, games: 1000
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: 37.67 +/- 17.64, nElo: 46.38 +/- 21.53
+LOS: 100.00 %, DrawRatio: 31.60 %, PairsRatio: 1.57
+Games: 1000, Wins: 395, Losses: 287, Draws: 318, Points: 554.0 (55.40 %)
+Ptnml(0-2): [40, 93, 158, 137, 72], WL/DD Ratio: 2.59
+--------------------------------------------------
+Finished match
+Total Time: 00:05:12 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

@@ -1,0 +1,13 @@
+A: build/t_tmore
+B: build/t_base
+limit: nodes=1 tc=inf, games: 800
+Results of A vs B (1 nodes, NULL, 16MB, openings.epd):
+Elo: 13.90 +/- 18.01, nElo: 18.62 +/- 24.08
+LOS: 93.53 %, DrawRatio: 35.25 %, PairsRatio: 1.27
+Games: 800, Wins: 243, Losses: 211, Draws: 346, Points: 416.0 (52.00 %)
+Ptnml(0-2): [31, 83, 141, 113, 32], WL/DD Ratio: 0.88
+--------------------------------------------------
+Finished match
+Total Time: 00:11:31 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

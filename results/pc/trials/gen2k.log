@@ -1,0 +1,14 @@
+engine: 6e8c7f6, openings seed 11, all with: , A with: -DCOST_LIST=2000
+A: build/t_gen2k
+B: build/t_base
+limit: nodes=15000 tc=inf, games: 1500
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: 50.62 +/- 13.33, nElo: 67.72 +/- 17.58
+LOS: 100.00 %, DrawRatio: 37.47 %, PairsRatio: 2.09
+Games: 1500, Wins: 596, Losses: 379, Draws: 525, Points: 858.5 (57.23 %)
+Ptnml(0-2): [44, 108, 281, 221, 96], WL/DD Ratio: 1.87
+--------------------------------------------------
+Finished match
+Total Time: 00:59:39 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

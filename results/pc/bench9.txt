@@ -1,0 +1,9 @@
+bench 0 g1f3 10 16526
+bench 1 e2a6 -76 128808
+bench 2 b4f4 43 13077
+bench 3 c4c5 -410 41321
+bench 4 d7c8q 529 23825
+bench 5 c3d5 74 52114
+bench 6 a4a3 344 23807
+bench 7 d6d8 -43 25692
+bench total 325170 nodes 140 ms

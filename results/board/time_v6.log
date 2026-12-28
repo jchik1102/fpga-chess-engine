@@ -1,0 +1,3 @@
+bench depth 1: 896 nodes, 130 ms (middle of three)
+bench depth 9: 565042 nodes, 1222 ms (middle of three)
+search alone: 1092 ms

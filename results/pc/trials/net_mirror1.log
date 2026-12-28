@@ -1,0 +1,13 @@
+A: build/net_mirror1
+B: build/net_mirror1_base
+limit: nodes=10000 tc=inf, games: 800
+Results of A vs B (10000 nodes, NULL, 16MB, openings.epd):
+Elo: 7.82 +/- 20.02, nElo: 9.42 +/- 24.08
+LOS: 77.84 %, DrawRatio: 34.00 %, PairsRatio: 1.16
+Games: 800, Wins: 295, Losses: 277, Draws: 228, Points: 409.0 (51.12 %)
+Ptnml(0-2): [49, 73, 136, 95, 47], WL/DD Ratio: 3.53
+--------------------------------------------------
+Finished match
+Total Time: 00:11:42 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

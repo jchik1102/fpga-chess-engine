@@ -1,0 +1,13 @@
+A: build/chess-nn
+B: build/chess
+limit: nodes=5000 tc=inf, games: 1000
+Results of A vs B (5000 nodes, NULL, 16MB, openings.epd):
+Elo: 236.51 +/- 24.92, nElo: 274.59 +/- 21.53
+LOS: 100.00 %, DrawRatio: 27.00 %, PairsRatio: 14.21
+Games: 1000, Wins: 760, Losses: 168, Draws: 72, Points: 796.0 (79.60 %)
+Ptnml(0-2): [12, 12, 135, 54, 287], WL/DD Ratio: 44.00
+--------------------------------------------------
+Finished match
+Total Time: 00:00:37 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

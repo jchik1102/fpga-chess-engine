@@ -1,0 +1,13 @@
+A: build/t_prune8s
+B: build/t_base
+limit: nodes=10000 tc=inf, games: 600
+Results of A vs B (10000 nodes, NULL, 16MB, openings.epd):
+Elo: 15.65 +/- 17.36, nElo: 25.11 +/- 27.80
+LOS: 96.17 %, DrawRatio: 53.67 %, PairsRatio: 1.40
+Games: 600, Wins: 208, Losses: 181, Draws: 211, Points: 313.5 (52.25 %)
+Ptnml(0-2): [14, 44, 161, 63, 18], WL/DD Ratio: 2.10
+--------------------------------------------------
+Finished match
+Total Time: 00:22:54 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0
