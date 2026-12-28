@@ -135,7 +135,7 @@ python -m host.play                       # a chessboard window
 
 `nn/train.py` trains a network and `nn/export.py` writes it to `engine/network.c`; `make` turns that into `build/nn/network.bin` for the board. `build/` is not committed. `scripts/match.sh`, `trial.sh` and `rate.sh` run matches with fastchess, which goes in `tools/`.
 
-`host/play.py` is for playing the engine, or for relaying its moves by hand to a game against a website's computer players. It is not connected to any site, and engine help in games against people is forbidden there.
+`host/play.py` is for playing the engine, or for relaying its moves by hand to a game against a website's computer players. It is not connected to any site, and engine help in games against people is forbidden there. The engine's move slides across the board, keeps an arrow until the next move, and has its own sounds (made by `scripts/make_sounds.py`; the window has a volume slider, and the Sound box turns them off).
 
 ## Credits
 
@@ -143,4 +143,5 @@ python -m host.play                       # a chessboard window
 - The USB link (`host/jtag_atlantic.py`), boot copy, build script and fit summary started as copies from another project of mine, [fpga-game-console](https://github.com/jchik1102/fpga-game-console).
 - The hand-written evaluation uses the PeSTO values by Ronald Friederich, from the Chess Programming Wiki.
 - Null move, late move reductions, NNUE-style evaluation and the other search methods are well known; the Chess Programming Wiki describes them.
+- The chess pieces in the window were drawn for this project (`host/pieces/pieces.svg`).
 - Matches use fastchess; opponents are Blunder, Stash and Weiss.
