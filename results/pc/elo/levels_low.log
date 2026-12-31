@@ -1,0 +1,11 @@
+engine b53f8db, 400 games per pair, openings seed 7, Stockfish at tc=2+0.02 (slow: tc=10+0.1), other engines at 60+0.6
+e400 e300 +246 -137 =17 faults 0
+e500 e400 +230 -149 =21 faults 0
+e800 e700 +236 -124 =40 faults 0
+e900 e800 +230 -139 =31 faults 0
+rating e700 1407 +- 35785
+rating e300 1411 +- 35785
+rating e800 1507 +- 35785
+rating e400 1509 +- 35785
+rating e500 1580 +- 35785
+rating e900 1587 +- 35785

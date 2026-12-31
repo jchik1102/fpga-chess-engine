@@ -1,5 +1,5 @@
 // Formal properties of the bus wrapper with an arbitrary chess unit behind it.
-module chess_unit #(parameter int N = 64) (
+module chess_unit #(parameter int N = 96) (
   input logic clk, rst, output logic ready,
   input logic set, clear, go, child, eval_only, probe, forget, list, input logic [5:0] square, input logic [3:0] piece,
   input logic start_side, start_ep_valid, input logic [5:0] start_ep, input logic signed [15:0] start_alpha, start_beta,
@@ -8,7 +8,7 @@ module chess_unit #(parameter int N = 64) (
   output logic search_done, output logic signed [15:0] score, output logic [31:0] nodes,
   input logic [1:0] list_castle, input logic [15:0] list_hash, list_killer_a, list_killer_b, input logic history_set, input logic [9:0] history_set_at,
   input logic [15:0] history_set_data, output logic pair_ready, output logic [63:0] pair, input logic next,
-  output logic probe_done, probe_white, probe_black, input logic load_weight, load_out, load_bias,
+  output logic probe_done, probe_white, probe_black, input logic load_key, load_weight, load_out, load_bias,
   input logic [15:0] load_address, input logic [63:0] load_data);
   (* anyseq *) logic free;
   (* anyseq *) logic [31:0] any_nodes;
@@ -31,7 +31,7 @@ module chess_unit #(parameter int N = 64) (
     else if (free) busy <= 0;
     if (busy) begin nodes <= any_nodes; score <= any_score; end
     if (!rst) assert (!(command && busy));
-    if (!rst) assert (32'(set) + 32'(clear) + 32'(go) + 32'(child) + 32'(eval_only) + 32'(probe) + 32'(forget) + 32'(list) + 32'(history_set) + 32'(load_weight) + 32'(load_out) + 32'(load_bias) <= 1);
+    if (!rst) assert (32'(set) + 32'(clear) + 32'(go) + 32'(child) + 32'(eval_only) + 32'(probe) + 32'(forget) + 32'(list) + 32'(history_set) + 32'(load_key) + 32'(load_weight) + 32'(load_out) + 32'(load_bias) <= 1);
   end
 endmodule
 

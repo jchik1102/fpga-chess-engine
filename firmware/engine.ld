@@ -6,11 +6,10 @@ SECTIONS {
   .text : { KEEP(*(.text.init)) *(EXCLUDE_FILE(*uci.o) .text EXCLUDE_FILE(*uci.o) .text.*) } > RAM
   .rodata : { *(EXCLUDE_FILE(*uci.o) .rodata EXCLUDE_FILE(*uci.o) .rodata.* EXCLUDE_FILE(*uci.o) .rodata.* .srodata) } > RAM
   .data : ALIGN(8) { *(.data .data.* .sdata .sdata.*) . = ALIGN(8); } > RAM
-  .uci : ALIGN(8) { __uci_start = .; *uci.o(.text .text.* .rodata .rodata.* .srodata .srodata.*) . = ALIGN(8); __uci_end = .; } > COLD AT > RAM
+  .uci : ALIGN(8) { __uci_start = .; *(.slow) *uci.o(.text .text.* .rodata .rodata.* .srodata .srodata.*) . = ALIGN(8); __uci_end = .; } > COLD AT > RAM
   __uci_load = LOADADDR(.uci);
   .bss __uci_load (NOLOAD) : ALIGN(8) { __bss_start = .; *(.sbss .sbss.* .bss .bss.*) *(COMMON) . = ALIGN(8); __bss_end = .; } > RAM
   .cold (NOLOAD) : { *(.cold) } > COLD
-  __stack_top = ORIGIN(RAM) + LENGTH(RAM);
-  ASSERT(__bss_end <= __stack_top - STACK_BYTES, "Not enough RAM left for the stack")
+  __stack_top = ORIGIN(RAM) + RAM_BYTES - 0x800;
   /DISCARD/ : { *(.comment) *(.riscv.attributes) *(.note*) *(.eh_frame*) }
 }

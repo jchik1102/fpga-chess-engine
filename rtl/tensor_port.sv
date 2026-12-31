@@ -1,5 +1,5 @@
 // Connects the chess hardware to the CPU's bus.
-module tensor_port #(parameter int N = 64) (
+module tensor_port #(parameter int N = 96) (
   input logic clk, rst,
   input logic req_valid,
   output logic req_ready,
@@ -18,6 +18,8 @@ module tensor_port #(parameter int N = 64) (
   logic [31:0] nodes;
   logic pair_ready;
   logic [63:0] pair;
+  // Weights: rows of 64 bytes at 1 << 16, and what a wider network has beyond them at 5 << 16.
+  wire [15:0] load_address = at[17] ? {4'b0, at[14:3]} : {2'b0, at[15:6], at[18], at[5:3]};
   wire good = req.mask == 8'hff && req.addr[2:0] == 0;
   wire take = pending && ready;
   wire low = at[18:16] == 0 && !at[5];
@@ -34,8 +36,8 @@ module tensor_port #(parameter int N = 64) (
     .start_side(at[5] ? data[48] : at[4] ? data[40] : data[8]), .start_ep_valid(at[5] ? data[49] : data[41]), .start_ep(at[5] ? data[55:50] : data[53:48]),
     .start_alpha(data[15:0]), .start_beta(data[31:16]), .start_depth(data[35:32]), .start_deep(data[38:36]),
     .search_done(search_done), .score(score), .nodes(nodes), .probe_done(probe_done), .probe_white(white), .probe_black(black),
-    .load_weight(take && at[18:16] == 1), .load_out(take && at[18:15] == 4), .load_bias(take && at[18:15] == 5),
-    .load_address({3'b0, at[15:3]} & (at[17] ? 16'h0fff : 16'h1fff)), .load_data(data));
+    .load_key(take && at[18:16] == 4), .load_weight(take && (at[18:16] == 1 || at[18:16] == 5)), .load_out(take && at[18:15] == 4), .load_bias(take && at[18:15] == 5),
+    .load_address(load_address), .load_data(data));
   always_ff @(posedge clk) begin
     if (rst) begin pending <= 0; waiting <= 0; rsp_valid <= 0; rsp <= '0; end
     else begin

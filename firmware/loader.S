@@ -21,7 +21,7 @@ final_end:   .dword loader_end
 .section .text.resident
 .globl resident
 resident:
-    li sp, 0x80010000
+    li sp, 0x80000000 + RAM_BYTES
     call loader
     fence.i
     li t0, 0x80000000

@@ -18,9 +18,6 @@ module chess_top_tb #(parameter int CHESS = 0);
     for (i = 0; i < CHESS; i = i + 1) begin : w
       initial $readmemh($sformatf("weight%0d.hex", i), dut.computer.soc.pipeline.tensor.port.unit.network.value[i].weights.data);
     end
-    for (i = 0; i < 2; i = i + 1) begin : o
-      initial $readmemh($sformatf("out%0d.hex", i), dut.computer.soc.pipeline.tensor.port.unit.network.out_ram[i].out_weights);
-    end
     initial $readmemh("bias.hex", dut.computer.soc.pipeline.tensor.port.unit.network.out_bias);
   end endgenerate
   int script, value, out;

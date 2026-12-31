@@ -10,8 +10,7 @@ if {$chess eq ""} {set chess 0}
 set name chess${chess}_s$seed
 set out [file join $root build $name]
 file mkdir $out
-file copy -force [file join $root build fw loader_words.hex] $out
-file copy -force [file join $root rtl zobrist.hex] $out
+file copy -force [file join $root build fw [expr {$chess ? "loader_words_hw.hex" : "loader_words.hex"}]] [file join $out loader_words.hex]
 cd $out
 project_new $name -overwrite
 set_global_assignment -name FAMILY "MAX 10"
@@ -29,7 +28,8 @@ foreach source {soc/platform_pkg soc/soc_pkg core/core_pkg core/decoder core/alu
                 soc/bus_decoder soc/mmio_bus peripherals/uart peripherals/jtag_uart_mmio peripherals/timer
                 peripherals/perf_counters peripherals/irq_ctrl memory/cache memory/cache_regs soc/burst_arbiter
                 memory/onchip_ram memory/sdram_ctrl memory/boot_rom soc/cpu_soc} {
-    set_global_assignment -name SYSTEMVERILOG_FILE [file join $soc rtl $source.sv]
+    set own [file join $root rtl soc [file tail $source].sv]
+    set_global_assignment -name SYSTEMVERILOG_FILE [expr {$chess && [file exists $own] ? $own : [file join $soc rtl $source.sv]}]
 }
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $soc fpga de10_lite sdram_pll.sv]
 set ip [file normalize [file join $quartus(quartus_rootpath) .. ip altera sopc_builder_ip altera_avalon_jtag_uart]]

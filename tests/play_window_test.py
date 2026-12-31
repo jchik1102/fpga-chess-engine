@@ -2,6 +2,7 @@
 import array
 import io
 import sys
+import tempfile
 import time
 import tkinter as tk
 import wave
@@ -9,11 +10,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import chess
+import chess.pgn
 
-from host.play import ROOT, SQUARE, PcEngine, Window, scaled
+from host.play import ROOT, SQUARE, PcEngine, Window, scaled, stockfish
 
 root = tk.Tk()
-w = Window(root, PcEngine, 0.1)
+sent = []
+
+
+class Recorded(PcEngine):
+    def send(self, line):
+        sent.append(line)
+        super().send(line)
+
+
+w = Window(root, Recorded, 0.1)
 sounds = []
 w.sound = sounds.append
 
@@ -104,5 +115,54 @@ for name in ("move", "capture", "check", "engine_move", "engine_capture", "engin
         with wave.open(io.BytesIO(scaled(name, percent))) as f:
             peaks.append(max(map(abs, array.array("h", f.readframes(f.getnframes())))))
     assert peaks[0] > 8000 and abs(peaks[1] - peaks[0] / 4) <= 1 and peaks[2] == 0, peaks
+
+
+assert "ucinewgame" in sent and "go movetime 100" in sent and not [x for x in sent if x.startswith("setoption")]
 w.engine.close()
-print(f"PLAY_WINDOW_PASS {moves} half-moves")
+root.withdraw()
+
+root, heard = tk.Tk(), []
+
+
+def recorded_stockfish():
+    engine = stockfish()
+    send = engine.send
+    engine.send = lambda line: (heard.append(line), send(line))
+    return engine
+
+
+w = Window(root, Recorded, 0.05, recorded_stockfish, "test engine")
+w.sound = sounds.append
+w.slide = lambda slides: None
+with tempfile.TemporaryDirectory() as folder:
+    w.games = Path(folder)
+    until(lambda: "Choose" in w.status.get())
+    sent.clear()
+    seen = set()
+    w.new(True)
+    while len(w.board.move_stack) < 6:
+        root.update()
+        w.click(type("At", (), {"x": SQUARE // 2, "y": 6 * SQUARE + SQUARE // 2}))
+        assert w.picked is None
+        seen.add(w.status.get().split(" played")[0])
+    assert {"The engine", "Stockfish"} <= seen, seen
+    until(lambda: w.result() and not w.thinking, 120)
+    saved = list(w.games.glob("*.pgn"))
+    assert len(saved) == 1 and "Game over" in w.status.get()
+    game = chess.pgn.read_game(io.StringIO(saved[0].read_text()))
+    assert (game.headers["White"], game.headers["Black"], game.headers["Result"]) == ("test engine", "Stockfish", w.result())
+    assert list(game.mainline_moves()) == w.board.move_stack
+    assert not [x for x in heard + sent if "UCI_" in x]
+    assert "go movetime 50" in heard and "go movetime 50" in sent
+    match = len(w.board.move_stack)
+    w.new(False)
+    until(lambda: len(w.board.move_stack) >= 2)
+    assert w.status.get()
+    w.board = chess.Board()
+    for m in ("g1f3", "g8f6", "f3g1", "f6g8") * 2:
+        assert w.result() is None
+        w.board.push_uci(m)
+    assert w.result() == "1/2-1/2"
+w.engine.close()
+w.opponent.close()
+print(f"PLAY_WINDOW_PASS {moves} half-moves, {match} against Stockfish")

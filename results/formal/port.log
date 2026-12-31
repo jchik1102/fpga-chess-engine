@@ -1,15 +1,15 @@
-SBY 11:31:15 [build/formal_port_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
-SBY 11:31:15 [build/formal_port_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:02 (2)
-SBY 11:31:15 [build/formal_port_cover] summary: engine_0 (smtbmc) returned pass
-SBY 11:31:15 [build/formal_port_cover] summary: cover trace: build/formal_port_cover/engine_0/trace0.vcd
-SBY 11:31:15 [build/formal_port_cover] summary:   reached cover statement port_formal._witness_.check_cover_port_formal_sv_94_275 at port_formal.sv:94.5-94.65 step 4
-SBY 11:31:15 [build/formal_port_cover] summary: cover trace: build/formal_port_cover/engine_0/trace1.vcd
-SBY 11:31:15 [build/formal_port_cover] summary:   reached cover statement port_formal._witness_.check_cover_port_formal_sv_92_266 at port_formal.sv:92.5-92.65 step 4
-SBY 11:31:15 [build/formal_port_cover] DONE (PASS, rc=0)
-SBY 11:31:15 [build/formal_port_prove] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:04 (4)
-SBY 11:31:15 [build/formal_port_prove] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:03 (3)
-SBY 11:31:15 [build/formal_port_prove] summary: engine_0 (smtbmc) returned pass for basecase
-SBY 11:31:15 [build/formal_port_prove] summary: engine_0 (smtbmc) returned pass for induction
-SBY 11:31:15 [build/formal_port_prove] summary: engine_0 did not produce any traces
-SBY 11:31:15 [build/formal_port_prove] summary: successful proof by k-induction.
-SBY 11:31:15 [build/formal_port_prove] DONE (PASS, rc=0)
+SBY  4:19:14 [build/formal_port_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY  4:19:14 [build/formal_port_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY  4:19:14 [build/formal_port_cover] summary: engine_0 (smtbmc) returned pass
+SBY  4:19:14 [build/formal_port_cover] summary: cover trace: build/formal_port_cover/engine_0/trace0.vcd
+SBY  4:19:14 [build/formal_port_cover] summary:   reached cover statement port_formal._witness_.check_cover_port_formal_sv_91_279 at port_formal.sv:91.5-91.65 step 4
+SBY  4:19:14 [build/formal_port_cover] summary: cover trace: build/formal_port_cover/engine_0/trace1.vcd
+SBY  4:19:14 [build/formal_port_cover] summary:   reached cover statement port_formal._witness_.check_cover_port_formal_sv_89_270 at port_formal.sv:89.5-89.65 step 4
+SBY  4:19:14 [build/formal_port_cover] DONE (PASS, rc=0)
+SBY  4:19:14 [build/formal_port_prove] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
+SBY  4:19:14 [build/formal_port_prove] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:02 (2)
+SBY  4:19:14 [build/formal_port_prove] summary: engine_0 (smtbmc) returned pass for basecase
+SBY  4:19:14 [build/formal_port_prove] summary: engine_0 (smtbmc) returned pass for induction
+SBY  4:19:14 [build/formal_port_prove] summary: engine_0 did not produce any traces
+SBY  4:19:14 [build/formal_port_prove] summary: successful proof by k-induction.
+SBY  4:19:14 [build/formal_port_prove] DONE (PASS, rc=0)

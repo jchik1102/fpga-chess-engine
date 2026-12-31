@@ -9,18 +9,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from host.board import open_board
 
-chess, depth = int(sys.argv[1]) if len(sys.argv) > 1 else 64, int(sys.argv[2]) if len(sys.argv) > 2 else 4
+chess, depth = int(sys.argv[1]) if len(sys.argv) > 1 else 96, int(sys.argv[2]) if len(sys.argv) > 2 else 4
 out = ROOT / f"build/profile{chess}.txt"
 os.environ["PROFILE"] = str(out)
 board = open_board(True, chess)
 board.send(f"bench {depth}")
 nodes = int([x for x in board.wait("bench total", 600) if x.startswith("bench total")][0].split()[2])
-board.wait("counter mispredict", 60)
+board.wait("counter retired", 60)
 board.send("quit")
 board.wait("BYE", 10)
 board.link.process.wait(20)
 symbols = json.loads((ROOT / f"build/fw/engine{'_hw' if chess else ''}.json").read_text())
-at = sorted((v, k) for k, v in symbols.items() if 0x80000000 <= v < 0x8000f800 or 0x90000000 <= v < 0x90010000)
+at = sorted((v, k) for k, v in symbols.items() if 0x80000000 <= v < symbols["__stack_top"] or 0x90000000 <= v < 0x90010000)
 starts = [v for v, _ in at]
 cycles, calls, lines = {}, {}, []
 for line in out.read_text().splitlines():

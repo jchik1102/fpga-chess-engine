@@ -201,7 +201,7 @@ static int low_node(int alpha, int depth, int ply, int after_null) {
     }
     int stand = evaluate();
     if (!check) {
-        if (stand - LOW_BETA * depth >= beta) { nodes++; return stand; }
+        if (stand - LOW_BETA * depth >= beta && beta < WON && beta > -WON) { nodes++; return stand; }
         if (stand + LOW_RAZOR * depth <= alpha) return quiesce(alpha, beta, QUIESCE_DEPTH);
     }
     nodes++;
@@ -290,7 +290,7 @@ static int low_node(int alpha, int depth, int ply, int after_null) {
     }
     if (!legal && !futile) return check ? -MATE + ply : 0;
     if (ply && best < MATE_BOUND && best > -MATE_BOUND) {
-        low_table[slot].tag = tag; low_table[slot].score = (s16)best; low_table[slot].depth = (u8)depth;
+        low_table[slot].tag = tag; low_table[slot].score = (s16)best; low_table[slot].depth = (u8)(depth > 7 ? 7 : depth);
         low_table[slot].lower = best >= beta; low_table[slot].move = best_move;
     }
     return best;

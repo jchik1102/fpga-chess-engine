@@ -1,0 +1,39 @@
+engine a646212-dirty, 400 games per pair, openings seed 11, Stockfish at tc=2+0.02 (slow: tc=10+0.1), other engines at 60+0.6
+z60 z1 +63 -308 =29 faults 0
+z100 z60 +103 -274 =23 faults 0
+z130 z100 +124 -251 =25 faults 0
+z160 z130 +137 -236 =27 faults 0
+z190 z160 +148 -229 =23 faults 0
+z220 z190 +150 -239 =11 faults 0
+z250 z220 +158 -225 =17 faults 0
+z280 z250 +141 -244 =15 faults 0
+z310 z280 +168 -214 =18 faults 0
+z340 z310 +172 -209 =19 faults 0
+z380 z340 +168 -225 =7 faults 0
+z420 z380 +162 -224 =14 faults 0
+z460 z420 +166 -220 =14 faults 0
+z130 z60 +50 -330 =20 faults 0
+z160 z100 +85 -294 =21 faults 0
+z190 z130 +93 -294 =13 faults 0
+z220 z160 +107 -280 =13 faults 0
+z250 z190 +119 -262 =19 faults 0
+z280 z220 +125 -265 =10 faults 0
+z310 z250 +111 -272 =17 faults 0
+z340 z280 +140 -242 =18 faults 0
+z380 z310 +128 -263 =9 faults 0
+z420 z340 +136 -252 =12 faults 0
+z460 z380 +148 -243 =9 faults 0
+rating z460 1005 +- 16565
+rating z420 1047 +- 16565
+rating z380 1094 +- 16565
+rating z340 1155 +- 16565
+rating z310 1200 +- 16565
+rating z280 1247 +- 16565
+rating z250 1337 +- 16565
+rating z220 1386 +- 16565
+rating z190 1466 +- 16565
+rating z160 1548 +- 16565
+rating z130 1642 +- 16565
+rating z100 1759 +- 16565
+rating z60 1928 +- 16565
+rating z1 2175 +- 16565

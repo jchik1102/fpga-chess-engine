@@ -1,0 +1,16 @@
+READY
+id name fpga-chess-engine
+id author Jonathan Chik
+option name Hash type spin default 16 min 1 max 1024
+option name Move Overhead type spin default 30 min 0 max 5000
+option name UCI_LimitStrength type check default false
+option name UCI_Elo type spin default 2700 min 100 max 2700
+uciok
+info depth 1 score cp -33 nodes 27 nps 9000 time 3 pv e7e5
+info depth 2 score cp -10 nodes 130 nps 32500 time 4 pv e7e5
+info depth 3 score cp -25 nodes 626 nps 125200 time 5 pv e7e5
+info depth 4 score cp -7 nodes 1883 nps 235375 time 8 pv e7e5
+bestmove e7e5
+CHESS_TOP_TB_PASS cycles=621948 sdram reads=2220 writes=11028
+answers equal the PC's
+TOP_SIM_PASS

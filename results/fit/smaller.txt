@@ -1,0 +1,31 @@
+Quartus fits of the image with the chess hardware while it was made smaller (fitter seed 4).
+
+first_version
+Total logic elements : 37,109 / 49,760 ( 75 % )
+; M9Ks ; 176 / 182 ( 97 % ) ;
+Setup slack, worst: 0.653
+Hold slack, worst: 0.130
+
+changes_1_to_3
+Total logic elements : 34,285 / 49,760 ( 69 % )
+; M9Ks ; 173 / 182 ( 95 % ) ;
+Setup slack, worst: 0.499
+Hold slack, worst: 0.120
+
+output_weights
+Total logic elements : 35,017 / 49,760 ( 70 % )
+; M9Ks ; 169 / 182 ( 93 % ) ;
+Setup slack, worst: 0.493
+Hold slack, worst: 0.119
+
+hash_keys
+Total logic elements : 35,045 / 49,760 ( 70 % )
+; M9Ks ; 166 / 182 ( 91 % ) ;
+Setup slack, worst: 0.310
+Hold slack, worst: 0.147
+
+ram_48kb
+Total logic elements : 35,088 / 49,760 ( 71 % )
+; M9Ks ; 150 / 182 ( 82 % ) ;
+Setup slack, worst: 0.806
+Hold slack, worst: 0.123

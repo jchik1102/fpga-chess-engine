@@ -37,9 +37,12 @@ BUGS = [
     ("reductions start one move early", U, "tried == 3'd4;", "tried >= 3'd3;"),
     ("illegal moves counted", U, "if (illegal_now) begin illegal <= 1;", "if (illegal_now) begin tried <= tried_now; illegal <= 1;"),
     ("reduced search trusted at exactly beta", U, "if (late) begin if (-value >= beta)", "if (late) begin if (-value > beta)"),
-    ("hash table ignores the depth", U, "found.deep >= deep_now", "1'b1"),
+    ("hash table ignores the depth", U, "4'(found.deep) >= deep_now", "1'b1"),
     ("hash table bounds swapped", U, "found.lower ? found.score >= beta", "!found.lower ? found.score >= beta"),
     ("key without the side to move", U, "key_now = pieces_key ^ (side ? SIDE_KEY : 27'd0)", "key_now = pieces_key"),
+    ("one bit of the keys missing", N, "assign key[i] = qa[8];", "assign key[i] = i != 3 && qa[8];"),
+    ("far ahead: good enough all the same", U, " && beta < 16'sd1000 && beta > -16'sd1000", ""),
+    ("far behind: good enough all the same", U, " && beta > -16'sd1000", ""),
     ("mate scores stored", U, "ply != 0 && storable", "ply != 0"),
     ("key not restored after an illegal move", U, "else if (state == S_UNMAKE3) pieces_key", "else if (state == S_UNMAKE3 && !illegal) pieces_key"),
     ("killer tried twice", U, "{to, from} == killer || in_tops", "in_tops"),
@@ -102,7 +105,7 @@ def run(job):
     (copy / file).write_text(text.replace(old, new, 1))
     subprocess.run(["bash", "scripts/build_unit.sh", f"mutant{n}/sim", str(copy)], cwd=ROOT, check=True, env={**__import__("os").environ, "UNIT_ONLY": "1", **({"COLLIDE": "1"} if collide else {})})
     for seed in (2, 1, 4, 3, 6, 5, 8, 7):
-        p = subprocess.run([str(ROOT / f"build/mutant{n}/sim/unit_sim"), str(seed)] + (["600", "endgames"] if seed % 2 == 0 else ["3000"]), capture_output=True, text=True, timeout=900)
+        p = subprocess.run([str(ROOT / f"build/mutant{n}/sim/unit_sim"), str(seed)] + (["3000", "endgames"] if seed % 2 == 0 else ["3000"]), capture_output=True, text=True, timeout=900)
         if "UNIT_PASS" not in p.stdout:
             why = [x for x in p.stdout.splitlines() if "UNIT_FAIL" in x]
             return f"caught, seed {seed}: {name} ({why[0][10:] if why else 'stopped'})"

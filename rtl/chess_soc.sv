@@ -15,7 +15,8 @@ module chess_soc #(
   input logic [15:0] dq_i
 );
   import soc_pkg::*;
-  localparam int RAM_WORDS = int'(platform_pkg::RAM_BYTES / 8);
+  // With the chess hardware the RAM is the smaller one in rtl/soc.
+  localparam int RAM_WORDS = CHESS != 0 ? 6144 : int'(platform_pkg::RAM_BYTES / 8);
 
   logic [1:0] key_sync [0:1];
   logic [1:0] lock_sync = 0;

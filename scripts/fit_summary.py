@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLL = "pll|altpll_component|auto_generated|pll1|clk[0]"
-IMAGES = {"chess": [("chess0_s4", "without the chess hardware, fitter seed 4"), ("chess64_s4", "with the chess hardware, network of 64, fitter seed 4")]}
+IMAGES = {"chess": [("chess0_s4", "without the chess hardware, fitter seed 4"), ("chess96_s4", "with the chess hardware, network of 96, fitter seed 4")]}
 
 for report, images in IMAGES.items():
     lines = ["Quartus fits, MAX 10 10M50DAF484C7G, 50 MHz. Slack is the worst of all corners."]

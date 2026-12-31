@@ -22,7 +22,8 @@ out_bias = np.rint(net["out.bias"] * 127 * 127 * 64).astype(int)
 assert abs(weight).max() <= 127 and abs(out).max() <= 127 and abs(bias).max() < 32768
 
 reach = (np.abs(bias) + np.sort(np.abs(weight), 0)[-32:].sum(0)).max()
-assert reach < 1 << 12, "too large for the 13-bit accumulators in rtl/nnue.sv"
+bits = 14 if n > 64 else 13
+assert reach < 1 << bits - 1, f"too large for the {bits}-bit accumulators in rtl/nnue.sv"
 
 
 def rows(a, per=24):
@@ -40,7 +41,7 @@ const struct network network = {{
 .mirror = {int(mirror)}}};
 """
 c_file.write_text(text)
-assert n == 64 and abs(bias).max() <= 1270
+assert n % 8 == 0 and abs(bias).max() <= 1270
 left, extra = bias.copy(), []
 for _ in range(10):
     extra.append(np.clip(left, -127, 127))

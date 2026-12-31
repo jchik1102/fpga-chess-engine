@@ -1,0 +1,7 @@
+simulated board (Verilator), image 64, 3 positions per level
+Elo 1050: 3 of 3 equal the PC's (move, score and node count)
+Elo 1300: 3 of 3 equal the PC's (move, score and node count)
+Elo 1700: 3 of 3 equal the PC's (move, score and node count)
+Elo 100: 3 of 3 legal
+Elo 700: 3 of 3 legal
+BOARD_LEVEL_PASS

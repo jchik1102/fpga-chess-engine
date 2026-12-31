@@ -1,0 +1,14 @@
+engine: 412daf1, openings seed 51 from number 1001, A: network build/nn/wide96/network.c, B: engine/network.c
+A: build/net_wide96b
+B: build/net_wide96b_base
+limit: nodes=15000 tc=inf, games: 2000
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: 69.35 +/- 12.91, nElo: 84.03 +/- 15.23
+LOS: 100.00 %, DrawRatio: 30.10 %, PairsRatio: 2.16
+Games: 2000, Wins: 894, Losses: 500, Draws: 606, Points: 1197.0 (59.85 %)
+Ptnml(0-2): [62, 159, 301, 279, 199], WL/DD Ratio: 2.58
+--------------------------------------------------
+Finished match
+Total Time: 00:17:26 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

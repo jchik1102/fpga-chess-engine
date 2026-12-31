@@ -105,12 +105,12 @@ void tt_clear(void) {
     low_forget();
 #endif
 }
-void tt_init(void *memory, u64 bytes) {
+SLOW void tt_init(void *memory, u64 bytes) {
     table = memory;
     table_mask = bytes / (2 * sizeof(struct entry)) - 1;
     tt_clear();
 }
-void new_game(void) {
+SLOW void new_game(void) {
     tt_clear();
 #ifdef VCLOCK
     own_left = VCLOCK;
@@ -194,7 +194,7 @@ static int leaf(move_t m, int alpha, int depth, int ply) {
 }
 #endif
 
-static int search(int alpha, int beta, int depth, int ply, int null_allowed);
+// Tries the move with the search hardware. NOT_HERE: the move is made and needs a search here.
 static int try_move(move_t m, int alpha, int depth, int ply, int *made, struct undo *u) {
 #if LOW
     if (!*made && depth <= LOW && alpha > -MATE_BOUND && alpha < MATE_BOUND) {
@@ -202,13 +202,15 @@ static int try_move(move_t m, int alpha, int depth, int ply, int *made, struct u
         if (v == ILLEGAL) return v;
         if (v != NOT_HERE) return -v;
     }
+#else
+    (void)alpha; (void)depth; (void)ply;
 #endif
     if (!*made) {
         SPEND(COST_MOVE);
         if (!do_move(m, u)) return ILLEGAL;
         *made = 1;
     }
-    return -search(-alpha - 1, -alpha, depth, ply + 1, 1);
+    return NOT_HERE;
 }
 
 static int search(int alpha, int beta, int depth, int ply, int null_allowed) {
@@ -249,7 +251,7 @@ static int search(int alpha, int beta, int depth, int ply, int null_allowed) {
     struct undo u;
 
     if (!pv && !check) {
-        if (depth <= BETA_DEPTH && eval - BETA_STEP * depth >= beta && eval < MATE_BOUND) return eval;
+        if (depth <= BETA_DEPTH && eval - BETA_STEP * depth >= beta && beta < WON && beta > -WON && eval < MATE_BOUND) return eval;
         if (depth <= 2 && eval + 250 * depth <= alpha) {
             int v = HW_CALL(quiesce(alpha, beta, QUIESCE_DEPTH));
             if (v <= alpha) return v;
@@ -331,7 +333,11 @@ static int search(int alpha, int beta, int depth, int ply, int null_allowed) {
             }
             v = try_move(m, alpha, depth - 1 - r, ply, &made, &u);
             if (v == ILLEGAL) continue;
-            if (v > alpha && r && !stop_search) v = try_move(m, alpha, depth - 1, ply, &made, &u);
+            if (v == NOT_HERE) v = -search(-alpha - 1, -alpha, depth - 1 - r, ply + 1, 1);
+            if (v > alpha && r && !stop_search) {
+                v = try_move(m, alpha, depth - 1, ply, &made, &u);
+                if (v == NOT_HERE) v = -search(-alpha - 1, -alpha, depth - 1, ply + 1, 1);
+            }
             if (v > alpha && v < beta && !stop_search) {
                 if (!made) {
                     SPEND(COST_MOVE); do_move(m, &u); made = 1;
@@ -370,7 +376,7 @@ static int search(int alpha, int beta, int depth, int ply, int null_allowed) {
     return best;
 }
 
-static void report(int depth, u64 ms) {
+SLOW static void report(int depth, u64 ms) {
     char text[6];
     say("info depth "); say_number(depth);
     if (root_score > MATE_BOUND) { say(" score mate "); say_number((MATE - root_score + 1) / 2); }
@@ -383,7 +389,7 @@ static void report(int depth, u64 ms) {
     say(" pv "); say(text); say("\n");
 }
 
-__attribute__((cold)) move_t think(const struct limits *l, int quiet) {
+SLOW move_t think(const struct limits *l, int quiet) {
 #ifdef VIRTUAL
     spent = 0;
 #endif
@@ -416,7 +422,8 @@ __attribute__((cold)) move_t think(const struct limits *l, int quiet) {
         if (soft > hard) soft = hard;
         timed = 1; soft_ms = (u64)(soft ? soft : 1); hard_ms = (u64)(hard ? hard : 1);
     }
-    move_t list[256], *end = generate(list, GEN_ALL);
+    static move_t list[256] IN_SDRAM;
+    move_t *end = generate(list, GEN_ALL);
     struct undo u;
     int legal = 0;
     root_move = 0; root_score = 0; root_depth = 0;

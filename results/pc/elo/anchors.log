@@ -1,0 +1,44 @@
+engine a646212-dirty, 120 games per pair, openings seed 11, Stockfish at tc=2+0.02 (slow: tc=10+0.1), other engines at 60+0.6
+z1 sf1500 +80 -38 =2 faults 0
+z1 sf1650 +46 -70 =4 faults 0
+z60 sf1500 +53 -66 =1 faults 0
+z60 sf1650 +31 -87 =2 faults 0
+z100 sf1320 +79 -36 =5 faults 0
+z100 sf1400 +64 -55 =1 faults 0
+z130 sf1320 +54 -65 =1 faults 0
+z160 sf1320 +46 -68 =6 faults 0
+n700 sf1500 +77 -41 =2 faults 0
+n700 sf1700 +61 -52 =7 faults 0
+n1500 sf1650 +73 -39 =8 faults 0
+n1500 sf1850 +58 -56 =6 faults 0
+n3000 sf1850 +66 -45 =9 faults 0
+n3000 sf2050 +47 -57 =16 faults 0
+n6000 sf2000 +84 -31 =5 faults 0
+n6000 sf2200 +43 -62 =15 faults 0
+n12000 sf2150 +87 -25 =8 faults 0
+n12000 sf2350 +55 -50 =15 faults 0
+n25000 sf2350 +82 -33 =5 faults 0
+n25000 sf2550 +48 -57 =15 faults 0
+n50000 sf2500 +64 -40 =16 faults 0
+n50000 sf2700 +43 -54 =23 faults 0
+n100000 sf2550 +69 -35 =16 faults 0
+n100000 sf2750 +30 -67 =23 faults 0
+n250000 sf2600 +84 -23 =13 faults 0
+n250000 sf2800 +38 -58 =24 faults 0
+n700000 sf2700 +69 -32 =19 faults 0
+n700000 sf2900 +34 -65 =21 faults 0
+rating z160 1256 +- 63
+rating z130 1288 +- 62
+rating z100 1437 +- 45
+rating z60 1468 +- 47
+rating z1 1602 +- 45
+rating n700 1671 +- 47
+rating n1500 1807 +- 46
+rating n3000 1967 +- 46
+rating n6000 2154 +- 46
+rating n12000 2358 +- 48
+rating n25000 2513 +- 46
+rating n50000 2620 +- 46
+rating n100000 2645 +- 46
+rating n250000 2765 +- 46
+rating n700000 2809 +- 46

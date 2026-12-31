@@ -10,7 +10,7 @@ run uci $py -m pytest -q -p no:cacheprovider tests/test_uci.py
 run perft $py -m pytest -q -p no:cacheprovider tests/test_perft.py
 run unit_71 build/unit/unit_sim 71 500
 run unit_72 build/unit/unit_sim 72 500
-run endgames build/unit/unit_sim 73 300 endgames
+run endgames build/unit/unit_sim 73 3000 endgames
 run engine build/unit/engine/engine_sim 7
 bad=0
 for i in "${!pids[@]}"; do wait "${pids[$i]}" || { bad=1; echo "${names[$i]} FAILED"; }; echo "${names[$i]}: $(tail -1 "build/check/${names[$i]}" | cut -c1-120)"; done

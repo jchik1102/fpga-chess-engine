@@ -1,0 +1,7 @@
+slider_low.log and the 1050 games of slider_first.log fitted together (scripts/calibrate.py fit)
+rating e100 164 +- 122
+rating e300 329 +- 120
+rating e500 527 +- 118
+rating e700 719 +- 115
+rating e900 893 +- 114
+rating e1050 1027 +- 110

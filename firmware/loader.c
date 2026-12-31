@@ -1,7 +1,7 @@
 // Receives a program over the JTAG UART, checks its CRC and starts it.
 #include "platform.h"
 #define UART ((volatile unsigned long *)PLATFORM_UART_BASE)
-#define LIMIT 0xf800u
+#define LIMIT (RAM_BYTES - 0x800u)
 
 static unsigned get(void) {
     unsigned long v;

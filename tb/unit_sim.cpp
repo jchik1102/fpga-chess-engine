@@ -24,22 +24,25 @@ static void set(int sq, int piece) {
     top->set = 1; top->square = sq; top->piece = piece; step(); top->set = 0; step();
 }
 static void load(int kind, unsigned address, u64 data) {
-    top->load_weight = kind == 0; top->load_out = kind == 1; top->load_bias = kind == 2;
+    top->load_weight = kind == 0; top->load_out = kind == 1; top->load_bias = kind == 2; top->load_key = kind == 3;
     top->load_address = address; top->load_data = data; step();
-    top->load_weight = top->load_out = top->load_bias = 0; step();
+    top->load_weight = top->load_out = top->load_bias = top->load_key = 0; step();
 }
 static u64 eight(const s8 *p) { u64 v = 0; for (int i = 0; i < 8; i++) v |= (u64)(u8)p[i] << 8 * i; return v; }
 static void load_network() {
-    for (int r = 0; r < 768; r++) for (int g = 0; g < NN_N / 8; g++) load(0, r * 8 + g, eight(network.weight[r] + 8 * g));
+    for (int r = 0; r < 768; r++) {
+        load(3, 0, zob_piece[r / 64 % 6][SQ88(r & 63) | (r / 64 >= 6) << 3]);
+        for (int g = 0; g < NN_N / 8; g++) load(0, r * 16 + g, eight(network.weight[r] + 8 * g));
+    }
     for (int r = 0; r < 10; r++) {
         s8 row[NN_N];
         for (int i = 0; i < NN_N; i++) {
             int left = network.bias[i];
             for (int k = 0; k <= r; k++) { int part = left > 127 ? 127 : left < -127 ? -127 : left; row[i] = (s8)part; left -= part; }
         }
-        for (int g = 0; g < NN_N / 8; g++) load(0, (768 + r) * 8 + g, eight(row + 8 * g));
+        for (int g = 0; g < NN_N / 8; g++) load(0, (768 + r) * 16 + g, eight(row + 8 * g));
     }
-    for (int r = 0; r < NN_ROWS; r++) for (int g = 0; g < 2 * NN_N / 8; g++) load(1, r * (2 * NN_N / 8) + g, eight(network.out_weight[r] + 8 * g));
+    for (int r = 0; r < NN_ROWS; r++) for (int g = 0; g < 2 * NN_N / 8; g++) load(1, (2 * r + g / (NN_N / 8)) * 16 + g % (NN_N / 8), eight(network.out_weight[r] + 8 * g));
     for (int r = 0; r < NN_ROWS; r++) load(2, r, (u32)network.out_bias[r]);
 }
 static int hw_board[64];

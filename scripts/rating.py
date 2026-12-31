@@ -5,7 +5,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-PUBLISHED = {"stash-19.0": 2472, "stash-20.0.1": 2510, "blunder-7.4.0": 2519, "blunder-7.6.0": 2618, "weiss-0.8": 2607,
+PUBLISHED = {"stash-9": 1268, "blunder-4.0.0": 1613, "stash-11": 1686, "stash-12": 1881, "stash-13": 1965, "blunder-5.0.0": 2016,
+             "stash-14": 2057, "blunder-6.1.0": 2105, "stash-15.3": 2172, "stash-17.0": 2296,
+             "stash-19.0": 2472, "stash-20.0.1": 2510, "blunder-7.4.0": 2519, "blunder-7.6.0": 2618, "weiss-0.8": 2607,
              "weiss-0.9": 2649, "blunder-8.5.5": 2662, "stash-21.0": 2713, "weiss-0.10": 2847}
 
 

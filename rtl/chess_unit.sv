@@ -1,12 +1,10 @@
 // The chess hardware: board, evaluation network and a search of the last plies.
-`ifndef ZOBRIST_FILE
-`define ZOBRIST_FILE "zobrist.hex"
-`endif
 `ifndef TAG_MASK
 `define TAG_MASK 16'hffff
 `endif
 module chess_unit #(
-  parameter int N = 64,
+  parameter int N = 96,
+  parameter int LANES = N / 2,
   parameter int BIAS_ROWS = 10,
   parameter int DEPTH_BITS = 4,
   parameter int PLY_BITS = 5
@@ -36,7 +34,7 @@ module chess_unit #(
   output logic pair_ready,
   output logic [63:0] pair,
   input logic next,
-  input logic load_weight, load_out, load_bias,
+  input logic load_key, load_weight, load_out, load_bias,
   input logic [15:0] load_address,
   input logic [63:0] load_data
 );
@@ -84,12 +82,13 @@ module chess_unit #(
   piece_t op_piece;
   square_t op_square;
   score_t nn_score;
+  logic [26:0] key_q;
   logic side;
   logic [2:0] nn_row;
   assign nn_row = 3'((pieces - 6'd1) >> 2);
-  nnue #(.N(N)) network(.clk(clk), .rst(rst), .clear(nn_clear), .op_valid(op_valid), .op_remove(op_remove), .op_bias(op_bias),
-    .op_piece(op_piece), .op_square(op_square), .eval(nn_eval), .side(side), .row(nn_row), .idle(nn_idle), .done(nn_done), .score(nn_score),
-    .load_weight(load_weight), .load_out(load_out), .load_bias(load_bias), .load_address(load_address), .load_data(load_data));
+  nnue #(.N(N), .LANES(LANES)) network(.clk(clk), .rst(rst), .clear(nn_clear), .op_valid(op_valid), .op_remove(op_remove), .op_bias(op_bias),
+    .op_piece(op_piece), .op_square(op_square), .eval(nn_eval), .side(side), .row(nn_row), .idle(nn_idle), .done(nn_done), .score(nn_score), .key(key_q),
+    .load_key(load_key), .load_weight(load_weight), .load_out(load_out), .load_bias(load_bias), .load_address(load_address), .load_data(load_data));
 
   typedef enum logic [5:0] {
     S_IDLE, S_SET1, S_SET2, S_CLEAR, S_WIPE, S_PROBE1, S_PROBE2, S_PROBE3,
@@ -279,23 +278,17 @@ module chess_unit #(
   piece_t old_piece;
 
   localparam logic [26:0] SIDE_KEY = 27'h596f0cc;
-  (* ramstyle = "M9K" *) logic [26:0] key_of [0:767];
-  initial $readmemh(`ZOBRIST_FILE, key_of);
-  logic [26:0] key_q;
-  logic [9:0] key_at;
   logic key_1, key_2;
   wire unmaking = state == S_UNMAKE1 || state == S_UNMAKE2 || state == S_UNMAKE3;
-  wire [2:0] op_kind = op_piece[2:0] - 3'd1;
   always_ff @(posedge clk) begin
-    key_at <= {4'(op_kind) + (op_piece[3] ? 4'd6 : 4'd0), op_square};
     key_1 <= op_valid && !op_bias && !unmaking && !rst;
-    key_q <= key_of[key_at]; key_2 <= key_1 && !rst;
+    key_2 <= key_1 && !rst;
     if (state == S_WIPE) pieces_key <= 0;
     else if (state == S_UNMAKE3) pieces_key <= node_key;
     else if (key_2) pieces_key <= pieces_key ^ key_q;
   end
 
-  typedef struct packed { logic [15:0] tag; score_t score; logic [3:0] deep; logic lower; logic [11:0] move; } entry_t;
+  typedef struct packed { logic [15:0] tag; score_t score; logic [2:0] deep; logic lower; logic [11:0] move; } entry_t;
   (* ramstyle = "M9K, no_rw_check" *) entry_t entries [0:2047];
   (* ramstyle = "M9K, no_rw_check" *) logic [11:0] killers [0:(1 << PLY_BITS) - 1];
   entry_t found;
@@ -306,7 +299,7 @@ module chess_unit #(
   wire store = state == S_STORE && ply != 0 && storable;
   wire cut_now = state == S_COMPARE && !(single && ply == 0) && !illegal && !late && -value > best && -value > alpha && -value >= beta;
   always_ff @(posedge clk) begin
-    if (store || state == S_FORGET) entries[state == S_FORGET ? sweep : key_then[10:0]] <= state == S_FORGET ? '0 : {key_then[26:11] & `TAG_MASK, value, deep, good_enough, good_move};
+    if (store || state == S_FORGET) entries[state == S_FORGET ? sweep : key_then[10:0]] <= state == S_FORGET ? '0 : {key_then[26:11] & `TAG_MASK, value, deep[3] ? 3'd7 : deep[2:0], good_enough, good_move};
     found <= entries[key_now[10:0]];
     if (state == S_FORGET || (cut_now && low && taken == 0 && !is_promo)) killers[state == S_FORGET ? sweep[PLY_BITS-1:0] : ply] <= state == S_FORGET ? 12'd0 : {to, from};
     killer <= killers[ply];
@@ -367,7 +360,7 @@ module chess_unit #(
 
   wire [3:0] deep_now = deep + 4'(|attackers && ply != 0 && ply < 6);
   wire hit = ply != 0 && found.deep != 0 && found.tag == (key_then[26:11] & `TAG_MASK);
-  wire known = hit && deep_now != 0 && found.deep >= deep_now && (found.lower ? found.score >= beta : found.score <= alpha);
+  wire known = hit && deep_now != 0 && 4'(found.deep) >= deep_now && (found.lower ? found.score >= beta : found.score <= alpha);
 
   wire candidate_ok = mover != 0 && mover[3] == us && !(mover[2:0] == PAWN && (to[5:3] == 3'd0 || to[5:3] == 3'd7))
     && (taken != 0 ? taken[3] != us && attackers[from] && stage == FIRST && !(guard && !check && worth(mover[2:0]) > worth(taken[2:0]))
@@ -481,7 +474,7 @@ module chess_unit #(
         winning <= stand >= beta;
         best <= -16'sd32001;
         if (!check) begin
-          if (18'(stand) - $signed(18'd80 * 18'(deep)) >= 18'(beta)) state <= S_RETURN;
+          if (18'(stand) - $signed(18'd80 * 18'(deep)) >= 18'(beta) && beta < 16'sd1000 && beta > -16'sd1000) state <= S_RETURN;
           else if (18'(stand) + $signed(18'd250 * 18'(deep)) <= 18'(alpha)) begin low <= 0; left <= 4'd12; best <= stand; state <= seventh != 0 ? S_PROMO : S_VICTIM; end
           else if (18'(stand) + 18'sd100 + $signed(18'd90 * 18'(deep)) <= 18'(alpha)) begin futile <= 1; best <= stand; end
         end

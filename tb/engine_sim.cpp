@@ -28,9 +28,9 @@ static void fail(const char *what, int a, int b) {
 }
 static void wait_ready() { for (int i = 0; !top->ready; i++) { if (i > 100) fail("not ready", 0, 0); step(); } }
 static void load(int kind, unsigned address, u64 data) {
-    top->load_weight = kind == 0; top->load_out = kind == 1; top->load_bias = kind == 2;
+    top->load_weight = kind == 0; top->load_out = kind == 1; top->load_bias = kind == 2; top->load_key = kind == 3;
     top->load_address = address; top->load_data = data; step();
-    top->load_weight = top->load_out = top->load_bias = 0;
+    top->load_weight = top->load_out = top->load_bias = top->load_key = 0;
 }
 void hw_reset(void) { if (quiet_hw) return; wait_ready(); top->clear = 1; step(); top->clear = 0; }
 void hw_put(int piece, int s) {
@@ -123,12 +123,15 @@ u32 *both_list(u32 *item, move_t hash_move, move_t killer_a, move_t killer_b) {
 int main(int argc, char **argv) {
     top = new Vchess_unit;
     top->rst = 1; for (int i = 0; i < 4; i++) step(); top->rst = 0; step();
+    board_init();
     FILE *f = fopen("build/nn/network.bin", "rb");
     u64 word;
-    for (int i = 0; f && fread(&word, 8, 1, f) == 1; i++)
-        if (i < 778 * 8) load(0, i, word); else if (i < 778 * 8 + 128) load(1, i - 778 * 8, word); else load(2, i - 778 * 8 - 128, word);
+    for (int i = 0; f && fread(&word, 8, 1, f) == 1; i++) {
+        const int words = NN_N / 8, r = i / words, out = i - 778 * words;
+        if (i % words == 0 && r < 768) load(3, 0, zob_piece[r / 64 % 6][SQ88(r & 63) | (r / 64 >= 6) << 3]);
+        if (out < 0) load(0, r * 16 + i % words, word); else if (out < 16 * words) load(1, out / words * 16 + out % words, word); else load(2, out - 16 * words, word);
+    }
     plat_hash_bytes = 512 << 10; plat_hash = aligned_alloc(64, plat_hash_bytes);
-    board_init();
     tt_init(plat_hash, plat_hash_bytes);
     quiet_hw = false;
     bench(argc > 1 ? atoi(argv[1]) : 3, 0);

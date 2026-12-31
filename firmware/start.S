@@ -21,7 +21,13 @@ _start:
     sd zero, 0(t0)
     addi t0, t0, 8
     j 1b
-2:  la t0, trap_entry
+2:  la t1, __stack_top              # fill the stack, so that its use can be measured
+    li t2, 0x5a5a5a5a5a5a5a5a
+5:  bgeu t0, t1, 6f
+    sd t2, 0(t0)
+    addi t0, t0, 8
+    j 5b
+6:  la t0, trap_entry
     csrw mtvec, t0
     call board_main
 .globl leave

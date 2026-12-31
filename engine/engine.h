@@ -24,16 +24,34 @@ enum { F_QUIET = 0, F_DOUBLE = 1, F_CASTLE = 2, F_CAPTURE = 4, F_EP = 5, F_PROMO
 #define INFINITE_SCORE 32001
 #define MATE 32000
 #define MATE_BOUND (MATE - 256)
+// When one side is this far ahead, a position is not left just because the evaluation looks good enough: that hid short mates.
+#ifndef WON
+#define WON 1000
+#endif
 
-struct undo { u64 key; s32 psq; u16 phase; u8 castle, ep, fifty, captured, slot; };
+// On the board, code that does not run during a search and large buffers are kept in SDRAM. SDRAM buffers are not cleared at the start.
+#ifdef BOARD
+#define SLOW __attribute__((cold, noinline, section(".slow")))
+#define IN_SDRAM __attribute__((section(".cold")))
+#else
+#define SLOW __attribute__((cold))
+#define IN_SDRAM
+#endif
+// The scores of the hand-written evaluation, which the chess hardware does not use.
+#ifdef CHESS_HW
+#define PSQ(...)
+#else
+#define PSQ(...) __VA_ARGS__
+#endif
+
+struct undo { u64 key; PSQ(s32 psq; u16 phase;) u8 castle, ep, fifty, captured, slot; };
 struct position {
     u8 board[128];
     u8 slot[128];
     u8 list[2][16];
     u8 count[2];
     u8 side, castle, ep, fifty;
-    u16 phase;
-    s32 psq;
+    PSQ(u16 phase; s32 psq;)
     u64 key;
 };
 extern struct position pos;

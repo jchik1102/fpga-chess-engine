@@ -1,0 +1,11 @@
+engine: built from 412daf1 (network of 64 values per side), openings seed 41, A: hash 32 MB, B: hash 16 MB, 100,000 thousand virtual cycles per move (2 s on the board)
+Results of A vs B (100000 nodes, NULL, 32MB - 16MB, openings.epd):
+Elo: 0.69 +/- 13.32, nElo: 1.12 +/- 21.53
+LOS: 54.08 %, DrawRatio: 47.60 %, PairsRatio: 1.00
+Games: 1000, Wins: 263, Losses: 261, Draws: 476, Points: 501.0 (50.10 %)
+Ptnml(0-2): [19, 112, 238, 110, 21], WL/DD Ratio: 0.87
+--------------------------------------------------
+Finished match
+Total Time: 01:18:58 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

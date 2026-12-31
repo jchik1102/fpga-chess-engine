@@ -1,0 +1,33 @@
+Quartus fits of the image with the chess hardware, each with the changes above it (fitter seed 4), and the bench at depth 9 on the board.
+
+data cache in 2 memory blocks, network of 64
+  Total logic elements ; 35,092 / 49,760 ( 71 % )
+  M9Ks; 144 / 182 ( 79 % )
+  Embedded Multiplier 9-bit elements ; 51 / 288 ( 18 % )
+  setup +1.117 ns, hold +0.120 ns
+  bench depth 9: 8 of 8 positions equal the PC's; 512050 nodes in 1108 ms, 462138 per second
+  random positions to depth 8: 300 of 300 equal the PC's (move, score and node count)
+
+separate RAM port for fetching instructions, network of 64
+  Total logic elements ; 35,027 / 49,760 ( 70 % )
+  M9Ks; 144 / 182 ( 79 % )
+  Embedded Multiplier 9-bit elements ; 51 / 288 ( 18 % )
+  setup +0.777 ns, hold +0.118 ns
+  bench depth 9: 8 of 8 positions equal the PC's; 512050 nodes in 1048 ms, 488597 per second
+  random positions to depth 8: 300 of 300 equal the PC's (move, score and node count)
+
+32 values per cycle instead of 16, network of 64
+  Total logic elements ; 35,294 / 49,760 ( 71 % )
+  M9Ks; 144 / 182 ( 79 % )
+  Embedded Multiplier 9-bit elements ; 99 / 288 ( 34 % )
+  setup +1.047 ns, hold +0.116 ns
+  bench depth 9: 8 of 8 positions equal the PC's; 512050 nodes in 1008 ms, 507986 per second
+  random positions to depth 8: 300 of 300 equal the PC's (move, score and node count)
+
+network of 96 values per side, 48 per cycle
+  Total logic elements ; 38,325 / 49,760 ( 77 % )
+  M9Ks; 176 / 182 ( 97 % )
+  Embedded Multiplier 9-bit elements ; 147 / 288 ( 51 % )
+  setup +0.976 ns, hold +0.128 ns
+  bench depth 9: 8 of 8 positions equal the PC's; 568433 nodes in 1139 ms, 499063 per second
+  random positions to depth 8: 300 of 300 equal the PC's (move, score and node count)

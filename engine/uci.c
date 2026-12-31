@@ -3,7 +3,7 @@
 
 #ifdef BOARD
 #define LINE_BYTES 8192
-static char line[LINE_BYTES] __attribute__((section(".cold")));
+static char line[LINE_BYTES] IN_SDRAM;
 void counters_start(void);
 void counters_report(void);
 #else
@@ -70,7 +70,8 @@ int uci_poll(void) {
 }
 
 static int play(const char *p) {
-    move_t list[256], *end = generate(list, GEN_ALL);
+    static move_t list[256] IN_SDRAM;
+    move_t *end = generate(list, GEN_ALL);
     char t[6];
     struct undo u;
     for (move_t *m = list; m < end; m++) {
@@ -93,6 +94,72 @@ static void position(const char *p) {
     if ((q = word(p, "moves"))) for (p = q; *p; p = next(p)) if (!play(p)) { say("info string illegal move\n"); return; }
 }
 
+// Limited strength. Upper levels search a fixed number of nodes. Lower levels score every move with a
+// depth 1 search, add noise and overlook some mates. The tables are smooth fits to the matches in results/pc/elo.
+struct level { int elo; u32 value; };
+#ifdef CALIBRATE
+#define RAW_OPTIONS "option name RawNodes type spin default 0 min 0 max 100000000\noption name RawNoise type spin default 0 min 0 max 1000000\n"
+#else
+#define RAW_OPTIONS
+#endif
+#define TEXT_(x) #x
+#define TEXT(x) TEXT_(x)
+#define ELO_SPLIT 1050
+#define ELO_MIN 100
+#define ELO_MAX 2700
+static const struct level by_noise[] = {{ELO_MIN, 279}, {300, 197}, {500, 132}, {700, 77}, {900, 28}, {ELO_SPLIT, 1}};
+static const struct level by_nodes[] = {{ELO_SPLIT, 700}, {1300, 2000}, {1500, 3464}, {1700, 6981}, {1900, 14495},
+    {2100, 31128}, {2300, 69503}, {2500, 162426}, {ELO_MAX, 400788}};
+static int limited, level_elo = ELO_MAX;
+static u32 raw_nodes, raw_noise;
+
+static u32 at_level(const struct level *t, int elo) {
+    while (elo > t[1].elo) t++;
+    return (u32)((int)t[0].value + ((int)t[1].value - (int)t[0].value) * (elo - t[0].elo) / (t[1].elo - t[0].elo));
+}
+static void set_level(void) {
+    raw_nodes = level_elo >= ELO_SPLIT ? at_level(by_nodes, level_elo) : 0;
+    raw_noise = level_elo >= ELO_SPLIT ? 0 : at_level(by_noise, level_elo);
+}
+static u32 dice(void) {
+    static u64 x;
+    if (!x) x = (plat_ms() + 1) * 0x9e3779b97f4a7c15ull ^ pos.key ^ (u64)(unsigned long)&x << 20;
+    if (!x) x = 1;
+    x ^= x << 13; x ^= x >> 7; x ^= x << 17;
+    return (u32)(x >> 32);
+}
+static move_t weak_move(int noise) {
+    static const struct limits shallow = {{0, 0}, {0, 0}, 0, 1, 0, 0, 0};
+    static move_t list[256] IN_SDRAM;
+    move_t *end = generate(list, GEN_ALL), best = 0;
+    int most = 0, best_score = 0;
+    u64 total = 0, t0 = plat_ms();
+    struct undo u;
+    char t[6];
+    for (move_t *m = list; m < end; m++) {
+        if (!do_move(*m, &u)) continue;
+        int v = 0;
+        stop_search = 0;
+        if (!is_draw()) {
+            if (think(&shallow, 1)) { v = -root_score; total += nodes; }
+            else if (in_check()) v = MATE;
+        }
+        undo_move(*m, &u);
+        if (stop_search && best) break;
+        if ((v > MATE_BOUND || v < -MATE_BOUND) && (int)(dice() % 1000) < noise) v = 0;
+        v = v > MATE_BOUND ? 3000 : v < -MATE_BOUND ? -3000 : v > 2500 ? 2500 : v < -2500 ? -2500 : v;
+        int seen = v + (int)(dice() % (2 * (u32)noise + 1)) - noise;
+        if (!best || seen > most) { best = *m; most = seen; best_score = v; }
+        if (stop_search) break;
+    }
+    if (best) {
+        put_move(best, t);
+        say("info depth 1 score cp "); say_number(best_score); say(" nodes "); say_number((s64)total);
+        say(" time "); say_number((s64)(plat_ms() - t0)); say(" pv "); say(t); say("\n");
+    }
+    return best;
+}
+
 static void go(const char *p) {
     struct limits l = {{0, 0}, {0, 0}, 0, 0, 0, 0, 0};
     const char *q;
@@ -109,7 +176,9 @@ static void go(const char *p) {
         else if (word(p, "infinite")) l.infinite = 1;
         else if ((q = word(p, "perft"))) { say("perft "); say_number((s64)perft((int)value(q))); say("\n"); return; }
     }
-    put_move(think(&l, 0), t);
+    int weak = limited && !l.infinite;
+    if (weak && raw_nodes && (!l.nodes || l.nodes > raw_nodes)) l.nodes = raw_nodes;
+    put_move(weak && !raw_nodes ? weak_move((int)raw_noise) : think(&l, 0), t);
     say("bestmove "); say(t); say("\n");
 }
 
@@ -153,7 +222,8 @@ void uci_loop(void) {
     while (!quit) {
         if (!take_line(1)) continue;
         if (word(line, "uci")) say("id name fpga-chess-engine\nid author Jonathan Chik\n"
-            "option name Hash type spin default 16 min 1 max 1024\noption name Move Overhead type spin default 30 min 0 max 5000\nuciok\n");
+            "option name Hash type spin default 16 min 1 max 1024\noption name Move Overhead type spin default 30 min 0 max 5000\n"
+            "option name UCI_LimitStrength type check default false\noption name UCI_Elo type spin default " TEXT(ELO_MAX) " min " TEXT(ELO_MIN) " max " TEXT(ELO_MAX) "\n" RAW_OPTIONS "uciok\n");
         else if (word(line, "isready")) say("readyok\n");
         else if (word(line, "ucinewgame")) new_game();
         else if ((q = word(line, "position"))) position(q);
@@ -166,6 +236,16 @@ void uci_loop(void) {
             if (plat_resize_hash(bytes)) tt_init(plat_hash, plat_hash_bytes);
         }
         else if ((q = word(line, "setoption name Move Overhead value"))) move_overhead = (int)value(q);
+        else if ((q = word(line, "setoption name UCI_LimitStrength value"))) { limited = word(q, "true") != 0; set_level(); }
+        else if ((q = word(line, "setoption name UCI_Elo value"))) {
+            s64 v = value(q);
+            level_elo = v < ELO_MIN ? ELO_MIN : v > ELO_MAX ? ELO_MAX : (int)v;
+            set_level();
+        }
+#ifdef CALIBRATE
+        else if ((q = word(line, "setoption name RawNodes value"))) { limited = 1; raw_nodes = (u32)value(q); }
+        else if ((q = word(line, "setoption name RawNoise value"))) { limited = 1; raw_noise = (u32)value(q); raw_nodes = 0; }
+#endif
         else if (word(line, "quit")) quit = 1;
     }
 }

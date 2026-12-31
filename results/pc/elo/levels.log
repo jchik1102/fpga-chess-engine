@@ -1,0 +1,13 @@
+engine b53f8db, 60 games per pair, openings seed 7, Stockfish at tc=2+0.02 (slow: tc=10+0.1), other engines at 60+0.6
+e1200 stash-9 +20 -32 =8 faults 0
+e1200 blunder-4.0.0 +10 -48 =2 faults 0
+e1600 blunder-4.0.0 +25 -32 =3 faults 0
+e1600 stash-11 +18 -39 =3 faults 0
+e2000 stash-13 +34 -24 =2 faults 0
+e2000 stash-14 +28 -28 =4 faults 0
+e2400 stash-17.0 +34 -22 =4 faults 2
+e2400 stash-19.0 +20 -34 =6 faults 0
+rating e1200 1250 +- 75
+rating e1600 1566 +- 64
+rating e2000 2041 +- 63
+rating e2400 2378 +- 64

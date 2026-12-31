@@ -1,0 +1,17 @@
+engine a646212-dirty, 100 games per pair, openings seed 11, Stockfish at tc=2+0.02 (slow: tc=10+0.1), other engines at 60+0.6
+slow1400 sf1400 +48 -49 =3 faults 0
+slow1600 sf1600 +59 -41 =0 faults 0
+slow1800 sf1800 +57 -39 =4 faults 0
+slow2000 sf2000 +50 -36 =14 faults 0
+slow2200 sf2200 +57 -28 =15 faults 0
+slow2400 sf2400 +59 -29 =12 faults 0
+slow2600 sf2600 +59 -27 =14 faults 0
+slow2800 sf2800 +59 -22 =19 faults 0
+rating slow1400 1397 +- 68
+rating slow1600 1663 +- 69
+rating slow1800 1863 +- 69
+rating slow2000 2049 +- 69
+rating slow2200 2304 +- 71
+rating slow2400 2508 +- 71
+rating slow2600 2715 +- 72
+rating slow2800 2935 +- 73

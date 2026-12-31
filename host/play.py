@@ -9,11 +9,13 @@ import threading
 import tkinter as tk
 import wave
 import winsound
+from datetime import datetime
 from pathlib import Path
 from queue import Empty, SimpleQueue
 from tkinter import ttk
 
 import chess
+import chess.pgn
 
 ROOT = Path(__file__).resolve().parent.parent
 SQUARE = 80
@@ -41,10 +43,10 @@ def scaled(name, percent):
 
 class PcEngine:
 
-    def __init__(self):
+    def __init__(self, program="build/chess-nn"):
         path = "/mnt/" + str(ROOT).replace("\\", "/").replace(":", "", 1)
         path = path[:5] + path[5].lower() + path[6:]
-        self.p = subprocess.Popen(["wsl", "-d", "Ubuntu", "--", f"{path}/build/chess-nn"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.p = subprocess.Popen(["wsl", "-d", "Ubuntu", "--", f"{path}/{program}"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     def send(self, line):
@@ -63,12 +65,24 @@ class PcEngine:
         self.p.kill()
 
 
+def stockfish():
+    found = sorted((ROOT / "tools/stockfish/stockfish").glob("stockfish-linux*"))
+    if not found:
+        raise RuntimeError("Stockfish is not in tools/stockfish")
+    engine = PcEngine(found[0].relative_to(ROOT).as_posix())
+    engine.send("setoption name Threads value 1")
+    engine.send("setoption name Hash value 256")
+    return engine
+
+
 class Window:
-    def __init__(self, root, connect, seconds=5.0):
-        self.root, self.connect, self.engine = root, connect, None
+    def __init__(self, root, connect, seconds=5.0, rival=None, name="fpga-chess-engine"):
+        """With a rival (a function that starts Stockfish), the two engines play each other."""
+        self.root, self.name, self.rival, self.engine, self.opponent = root, name, rival, None, None
+        self.games = ROOT / "build" / "games"
         self.board, self.picked, self.answer, self.flipped = chess.Board(), None, None, False
-        self.thinking, self.game = False, 0
-        self.jobs, self.results = SimpleQueue(), SimpleQueue()
+        self.thinking, self.game, self.match = False, 0, 0
+        self.jobs, self.rival_jobs, self.results = SimpleQueue(), SimpleQueue(), SimpleQueue()
         self.pieces = {c + p: tk.PhotoImage(master=root, file=ROOT / "host" / "pieces" / f"{c}{p}.png") for c in "wb" for p in "KQRBNP"}
         self.sliding = None
         root.title("FPGA chess engine")
@@ -82,10 +96,11 @@ class Window:
             tk.Button(root, text=text, command=action).grid(row=2, column=i, padx=3, pady=4)
         tk.Label(root, text="Seconds per move").grid(row=2, column=4)
         self.seconds = tk.StringVar(value=str(seconds))
-        tk.Entry(root, textvariable=self.seconds, width=5).grid(row=2, column=5)
+        self.seconds_entry = tk.Entry(root, textvariable=self.seconds, width=5)
+        self.seconds_entry.grid(row=2, column=5)
         self.sound_on = tk.BooleanVar(master=root, value=True)
         tk.Checkbutton(root, text="Sound", variable=self.sound_on).grid(row=2, column=6)
-        tk.Label(root, text="Only for games against computer players.", fg="#666").grid(row=3, column=0, columnspan=4, sticky="w", padx=6)
+        tk.Label(root, text="Playing Stockfish." if rival else "Only for games against computer players.", fg="#666").grid(row=3, column=0, columnspan=4, sticky="w", padx=6)
         tk.Label(root, text="Volume").grid(row=3, column=4, sticky="e")
         self.volume = tk.DoubleVar(master=root, value=VOLUME)
         self.slider = ttk.Scale(root, from_=0, to=100, variable=self.volume, length=130)
@@ -93,32 +108,40 @@ class Window:
         self.slider.bind("<ButtonRelease-1>", lambda event: self.sound("engine_move"))
         self.playing = None
         self.engine_side = None
-        threading.Thread(target=self.work, daemon=True).start()
+        threading.Thread(target=self.work, args=("engine", connect, self.jobs), daemon=True).start()
+        if rival:
+            threading.Thread(target=self.work, args=("opponent", rival, self.rival_jobs), daemon=True).start()
         self.draw()
         self.poll()
 
-    def work(self):
+    def work(self, who, connect, jobs):
         try:
-            self.engine = self.connect()
+            engine = connect()
+            setattr(self, who, engine)
             self.results.put(("ready", 0, None))
+            before = 0
             while True:
-                game, moves, ms = self.jobs.get()
-                self.engine.send("position startpos" + (" moves " + " ".join(moves) if moves else ""))
-                self.engine.send(f"go movetime {ms}")
-                lines = self.engine.wait("bestmove", ms / 1000 + 20)
-                info = [x for x in lines if x.startswith("info depth")]
+                game, moves, ms, match = jobs.get()
+                if match != before:
+                    engine.send("ucinewgame")
+                before = match
+                engine.send("position startpos" + (" moves " + " ".join(moves) if moves else ""))
+                engine.send(f"go movetime {ms}")
+                lines = engine.wait("bestmove", ms / 1000 + 20)
+                info = [x for x in lines if x.startswith("info depth") and " score " in x]
                 self.results.put(("move", game, (lines[-1].split()[1], info[-1] if info else "")))
         except Exception as e:
-            self.results.put(("error", 0, str(e)))
+            self.results.put(("error", 0, f"{'Stockfish' if who == 'opponent' else 'Engine'}: {e}"))
 
     def poll(self):
         try:
             while True:
                 kind, game, value = self.results.get_nowait()
                 if kind == "ready":
-                    self.status.set("Choose the engine's side.")
+                    if self.engine and (self.opponent or not self.rival) and self.engine_side is None:
+                        self.status.set("Choose the engine's side.")
                 elif kind == "error":
-                    self.status.set("Engine: " + value[:90])
+                    self.status.set(value[:98])
                 elif game == self.game:
                     self.answered(*value)
         except Empty:
@@ -126,6 +149,7 @@ class Window:
         self.root.after(30, self.poll)
 
     def new(self, white):
+        self.match += 1
         self.board, self.engine_side, self.flipped = chess.Board(), white, not white
         self.changed()
 
@@ -141,19 +165,36 @@ class Window:
         self.flipped = not self.flipped
         self.draw()
 
+    def result(self):
+        """The result, or None while the game goes on. Draws that a player would have to claim end only a game against Stockfish."""
+        if self.board.is_game_over():
+            return self.board.result()
+        return "1/2-1/2" if self.rival and (self.board.is_repetition(3) or self.board.is_fifty_moves()) else None
+
+    def save(self):
+        game, now = chess.pgn.Game.from_board(self.board), datetime.now()
+        names = (self.name, "Stockfish") if self.engine_side else ("Stockfish", self.name)
+        game.headers.update(Event="Chess window", Site="?", Date=now.strftime("%Y.%m.%d"), White=names[0], Black=names[1], Result=self.result(),
+                            SecondsPerMove=self.seconds.get())
+        self.games.mkdir(parents=True, exist_ok=True)
+        (self.games / f"{now:%Y%m%d_%H%M%S_%f}.pgn").write_text(f"{game}\n", encoding="utf-8")
+
     def changed(self):
         self.game += 1
         self.picked, self.answer, self.thinking = None, None, False
-        if self.board.is_game_over(claim_draw=False):
-            self.status.set("Game over: " + self.board.result())
-        elif self.board.turn == self.engine_side:
+        mine = self.board.turn == self.engine_side
+        if self.result():
+            self.status.set("Game over: " + self.result())
+            if self.rival:
+                self.save()
+        elif mine or self.rival:
             try:
                 ms = max(50, int(float(self.seconds.get()) * 1000))
             except ValueError:
                 ms = 5000
             self.thinking = True
-            self.status.set("The engine is thinking...")
-            self.jobs.put((self.game, [m.uci() for m in self.board.move_stack], ms))
+            self.status.set("The engine is thinking..." if mine else "Stockfish is thinking...")
+            (self.jobs if mine else self.rival_jobs).put((self.game, [m.uci() for m in self.board.move_stack], ms, self.match))
         else:
             self.status.set("Enter the opponent's move.")
         self.draw()
@@ -170,24 +211,26 @@ class Window:
         by = "engine_" if self.board.turn == self.engine_side else ""
         capture = self.board.is_capture(m)
         self.board.push(m)
-        if self.board.is_game_over():
+        if self.result():
             self.sound("end")
         else:
             self.sound(by + ("check" if self.board.is_check() else "capture" if capture else "move"))
 
     def answered(self, move, info):
         m = chess.Move.from_uci(move)
-        name = self.board.san(m)
+        name, mine = self.board.san(m), self.board.turn == self.engine_side
         slides = [(m.from_square, m.to_square)]
         if self.board.is_castling(m):
             rank, short = m.from_square & 56, m.to_square > m.from_square
             slides.append((rank + (7 if short else 0), rank + (5 if short else 3)))
         self.push(m)
         words = info.split()
-        detail = f"  (depth {words[2]}, score {words[4]} {words[5]})" if len(words) > 5 else ""
+        at = words.index("score") if "score" in words else 0
+        detail = f"  (depth {words[2]}, score {words[at + 1]} {words[at + 2]})" if at else ""
         self.changed()
         self.answer = m
-        self.status.set(f"Play {name}{detail}. " + ("Then enter the opponent's move." if not self.board.is_game_over() else "Game over: " + self.board.result()))
+        after = "" if self.rival else "Then enter the opponent's move."
+        self.status.set(f"{('The engine played' if mine else 'Stockfish played') if self.rival else 'Play'} {name}{detail}. " + ("Game over: " + self.result() if self.result() else after))
         self.draw()
         self.slide(slides)
 
@@ -196,7 +239,7 @@ class Window:
         return chess.square(7 - f, 7 - r) if self.flipped else chess.square(f, r)
 
     def click(self, event):
-        if self.engine_side is None or self.thinking or self.board.turn == self.engine_side:
+        if self.rival or self.engine_side is None or self.thinking or self.board.turn == self.engine_side:
             return
         s = self.square_at(event.x, event.y)
         if self.picked is not None:
@@ -273,7 +316,8 @@ def main():
     options = argparse.ArgumentParser()
     options.add_argument("--pc", action="store_true", help="the PC build instead of the FPGA")
     options.add_argument("--seconds", type=float, default=5)
-    options.add_argument("--image", type=int, default=64, help="0 for the FPGA image without the chess hardware")
+    options.add_argument("--image", type=int, default=96, help="0 for the FPGA image without the chess hardware")
+    options.add_argument("--stockfish", action="store_true", help="play full-strength Stockfish on the PC, to watch")
     a = options.parse_args()
 
     def connect():
@@ -285,10 +329,11 @@ def main():
         return board
     root = tk.Tk()
     root.resizable(False, False)
-    window = Window(root, connect, a.seconds)
+    window = Window(root, connect, a.seconds, stockfish if a.stockfish else None, "fpga-chess-engine " + ("(PC)" if a.pc else "(DE10-Lite)"))
     root.mainloop()
-    if window.engine:
-        window.engine.close()
+    for engine in (window.engine, window.opponent):
+        if engine:
+            engine.close()
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ PERFT = [("startpos", [20, 400, 8902, 197281]),
          ("fen rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", [44, 1486, 62379]),
          ("fen r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10", [46, 2079, 89890])]
 options = argparse.ArgumentParser()
-options.add_argument("image", type=int, choices=(0, 32, 64))
+options.add_argument("image", type=int, choices=(0, 96))
 options.add_argument("--sim", action="store_true")
 options.add_argument("--quick", action="store_true")
 options.add_argument("--sof", help="default: the image named in fpga/images.txt")
@@ -79,7 +79,7 @@ say("engine loaded" + (", network loaded" if a.image else ""))
 depth = 3 if a.quick else 9 if a.image else 7
 want = [x for x in pc([(f"bench {depth}", "bench total")])[0]]
 board.send(f"bench {depth}")
-got = board.wait("counter mispredict", 3600)
+got = board.wait("counter retired", 3600)
 mine = [x for x in got if x.startswith("bench ")]
 good = [x == y for x, y in zip(mine[:8], want[:8])]
 nodes, ms = int(mine[-1].split()[2]), int(mine[-1].split()[4])

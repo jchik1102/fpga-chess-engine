@@ -1,0 +1,14 @@
+engine: 3a8c0ef, openings seed 61, all with: -DWON=32767, A with: -DWON=1000
+A: build/t_won1000
+B: build/t_base
+limit: nodes=15000 tc=inf, games: 2000
+Results of A vs B (15000 nodes, NULL, 16MB, openings.epd):
+Elo: 2.78 +/- 2.50, nElo: 16.96 +/- 15.23
+LOS: 98.55 %, DrawRatio: 94.60 %, PairsRatio: 1.84
+Games: 2000, Wins: 521, Losses: 505, Draws: 974, Points: 1008.0 (50.40 %)
+Ptnml(0-2): [0, 19, 946, 35, 0], WL/DD Ratio: 1.06
+--------------------------------------------------
+Finished match
+Total Time: 00:42:15 (hours:minutes:seconds)
+
+illegal moves: 0, time losses: 0, disconnects or stalls: 0

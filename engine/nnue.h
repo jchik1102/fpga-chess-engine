@@ -3,7 +3,7 @@
 #define NNUE_H
 #include "engine.h"
 #ifndef NN_N
-#define NN_N 64
+#define NN_N 96
 #endif
 #define NN_ROWS 8
 struct network { s8 weight[768][NN_N]; s16 bias[NN_N]; s8 out_weight[NN_ROWS][2 * NN_N]; s32 out_bias[NN_ROWS]; int mirror; };

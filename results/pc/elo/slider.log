@@ -1,0 +1,25 @@
+engine a646212-dirty, 60 games per pair, openings seed 37, Stockfish at tc=2+0.02 (slow: tc=10+0.1), other engines at 60+0.6
+e1300 stash-9 +17 -37 =6 faults 0
+e1300 blunder-4.0.0 +11 -48 =1 faults 0
+e1500 blunder-4.0.0 +18 -40 =2 faults 0
+e1500 stash-11 +11 -43 =6 faults 0
+e1700 stash-11 +18 -35 =7 faults 0
+e1700 stash-12 +16 -38 =6 faults 0
+e1900 stash-12 +28 -27 =5 faults 0
+e1900 stash-13 +19 -38 =3 faults 0
+e2100 stash-14 +27 -28 =5 faults 0
+e2100 blunder-6.1.0 +30 -28 =2 faults 0
+e2300 stash-15.3 +31 -25 =4 faults 0
+e2300 stash-17.0 +30 -29 =1 faults 1
+e2500 stash-19.0 +29 -25 =6 faults 1
+e2500 blunder-7.4.0 +17 -31 =12 faults 0
+e2700 blunder-8.5.5 +30 -22 =8 faults 0
+e2700 stash-21.0 +27 -26 =7 faults 1
+rating e1300 1220 +- 76
+rating e1500 1479 +- 70
+rating e1700 1657 +- 68
+rating e1900 1870 +- 63
+rating e2100 2084 +- 62
+rating e2300 2255 +- 63
+rating e2500 2466 +- 63
+rating e2700 2714 +- 63

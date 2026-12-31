@@ -1,3 +1,3 @@
 # image for scripts/board_test.py, folder under build/ (fpga/chess.tcl)
 0 chess0_s4
-64 chess64_s4
+96 chess96_s4

@@ -16,6 +16,11 @@ soc/mmio_bus peripherals/uart peripherals/jtag_uart_mmio peripherals/timer perip
 memory/cache memory/cache_regs soc/burst_arbiter memory/onchip_ram memory/sdram_ctrl memory/boot_rom soc/cpu_soc""".split()
 
 
+def source(name):
+    own = ROOT / f"rtl/soc/{name.split('/')[-1]}.sv"
+    return own if chess and own.exists() else SOC / f"rtl/{name}.sv"
+
+
 def run(name, *args):
     done = subprocess.run([str(VIVADO / f"{name}.bat"), *map(str, args)], cwd=OUT, capture_output=True, text=True)
     if done.returncode:
@@ -27,20 +32,19 @@ OUT.mkdir(parents=True)
 chess = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 if chess:
     data = (ROOT / "build/nn/network.bin").read_bytes()
-    for i in range(64):
-        (OUT / f"weight{i}.hex").write_text("\n".join(f"{data[r * 64 + i]:02x}" for r in range(778)) + "\n")
-    words = [int.from_bytes(data[i:i + 8], "little") for i in range(778 * 64, len(data), 8)]
-    for i in range(2):
-        (OUT / f"out{i}.hex").write_text("\n".join(f"{w:016x}" for w in words[i:128:2]) + "\n")
-    shutil.copy(ROOT / "rtl/zobrist.hex", OUT)
-    (OUT / "bias.hex").write_text("\n".join(f"{w & 0xffffffff:08x}" for w in words[128:]) + "\n")
+    keys = [int(x, 16) for x in (ROOT / "tb/zobrist.hex").read_text().split()] + [0] * 26
+    assert len(data) == 794 * chess + 64
+    for i in range(chess):
+        (OUT / f"weight{i}.hex").write_text("\n".join(f"{data[r * chess + i] | (keys[r] >> i & 1) << 8:03x}" for r in range(794)) + "\n")
+    words = [int.from_bytes(data[i:i + 8], "little") for i in range(794 * chess, len(data), 8)]
+    (OUT / "bias.hex").write_text("\n".join(f"{w & 0xffffffff:08x}" for w in words) + "\n")
 image = (ROOT / f"build/fw/engine{'_xsim' if chess else ''}.bin").read_bytes().ljust(32768, b"\0")
 (OUT / "engine_words.hex").write_text("".join(f"{int.from_bytes(image[i:i + 8], 'little'):016x}\n" for i in range(0, len(image), 8)))
 commands = f"position startpos moves e2e4\ngo depth {4 if chess else 2}\n"
 script = [0x100, *b"uci\n", *commands.encode()]
 (OUT / "pc.hex").write_text("\n".join(f"{b:x}" for b in script) + "\n")
 (OUT / "top.f").write_text(f"-generic_top CHESS={chess}\n")
-run("xvlog", "--sv", *(SOC / f"rtl/{n}.sv" for n in RTL), SOC / "tb/unit/sdram_model.sv", SOC / "tb/core/sdram_pll_sim.sv",
+run("xvlog", "--sv", *(source(n) for n in RTL), SOC / "tb/unit/sdram_model.sv", SOC / "tb/core/sdram_pll_sim.sv",
     *([ROOT / "rtl/chess_pkg.sv", *(p for p in sorted((ROOT / "rtl").glob("*.sv")) if p.name not in ("chess_pkg.sv", "chess_soc.sv", "chess_top.sv"))] if chess else []),
     ROOT / "rtl/chess_soc.sv", ROOT / "rtl/chess_top.sv", ROOT / "tb/chess_top_tb.sv")
 run("xelab", "chess_top_tb", "-s", "top", "-O3", "-f", "top.f", "--timescale", "1ns/1ps")

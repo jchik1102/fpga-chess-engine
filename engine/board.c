@@ -1,6 +1,8 @@
 // Chess rules: positions, move generation, making and taking back moves, and attack tests.
 #include "engine.h"
+#ifndef CHESS_HW
 #include "psq.h"
+#endif
 #if defined(CHESS_HW)
 #include "hw.h"
 #define nnue_reset() hw_reset()
@@ -21,7 +23,7 @@ void hw_reset(void); void hw_put(int, int); int hw_attacked(int, int); int hw_ev
 #endif
 
 struct position pos;
-static s32 psq[6][128];
+PSQ(static s32 psq[6][128];)
 u64 zob_piece[6][128], zob_castle[16], zob_ep[8], zob_side;
 u8 castle_mask[128];
 static u64 key_history[256];
@@ -30,14 +32,14 @@ static const u8 phase_of[7] = {0, 0, 1, 1, 2, 4, 0};
 static const s8 knight_step[8] = {33, 31, 18, 14, -33, -31, -18, -14};
 static const s8 king_step[8] = {1, -1, 16, -16, 15, 17, -15, -17};
 
-__attribute__((cold)) void board_init(void) {
+SLOW void board_init(void) {
     u64 x = 0x9e3779b97f4a7c15ull;
 #define NEXT() (x ^= x << 13, x ^= x >> 7, x ^= x << 17, x * 0x2545f4914f6cdd1dull)
     for (int t = 0; t < 6; t++)
         for (int s = 0; s < 64; s++) {
             int w = SQ88(s), b = SQ88(s) | 8;
-            psq[t][w] = (s32)((u32)(mg_value[t] + mg_table[t][s ^ 56]) << 16) + eg_value[t] + eg_table[t][s ^ 56];
-            psq[t][b] = -((s32)((u32)(mg_value[t] + mg_table[t][s]) << 16) + eg_value[t] + eg_table[t][s]);
+            PSQ(psq[t][w] = (s32)((u32)(mg_value[t] + mg_table[t][s ^ 56]) << 16) + eg_value[t] + eg_table[t][s ^ 56];
+                psq[t][b] = -((s32)((u32)(mg_value[t] + mg_table[t][s]) << 16) + eg_value[t] + eg_table[t][s]);)
             zob_piece[t][w] = NEXT();
             zob_piece[t][b] = NEXT();
         }
@@ -53,7 +55,7 @@ __attribute__((cold)) void board_init(void) {
 static inline void put_piece(int p, int s) {
     int c = p >> 3, n = pos.count[c]++;
     pos.board[s] = (u8)p; pos.slot[s] = (u8)n; pos.list[c][n] = (u8)s;
-    pos.psq += psq[(p & 7) - 1][INDEX(p, s)];
+    PSQ(pos.psq += psq[(p & 7) - 1][INDEX(p, s)];)
     pos.key ^= zob_piece[(p & 7) - 1][INDEX(p, s)];
     nnue_add(p, s);
 }
@@ -61,7 +63,7 @@ static inline void remove_piece(int s) {
     int p = pos.board[s], c = p >> 3, n = pos.slot[s], last = pos.list[c][--pos.count[c]];
     pos.list[c][n] = (u8)last; pos.slot[last] = (u8)n;
     pos.board[s] = 0;
-    pos.psq -= psq[(p & 7) - 1][INDEX(p, s)];
+    PSQ(pos.psq -= psq[(p & 7) - 1][INDEX(p, s)];)
     pos.key ^= zob_piece[(p & 7) - 1][INDEX(p, s)];
     nnue_remove(p, s);
 }
@@ -69,14 +71,14 @@ static inline void restore_piece(int p, int s, int n) {
     int c = p >> 3, end = pos.count[c]++, other = pos.list[c][n];
     pos.list[c][end] = (u8)other; pos.slot[other] = (u8)end;
     pos.board[s] = (u8)p; pos.slot[s] = (u8)n; pos.list[c][n] = (u8)s;
-    pos.psq += psq[(p & 7) - 1][INDEX(p, s)];
+    PSQ(pos.psq += psq[(p & 7) - 1][INDEX(p, s)];)
     pos.key ^= zob_piece[(p & 7) - 1][INDEX(p, s)];
     nnue_add(p, s);
 }
 static inline void change_piece(int s, int to) {
     int p = pos.board[s];
     pos.board[s] = (u8)to;
-    pos.psq += psq[(to & 7) - 1][INDEX(to, s)] - psq[(p & 7) - 1][INDEX(p, s)];
+    PSQ(pos.psq += psq[(to & 7) - 1][INDEX(to, s)] - psq[(p & 7) - 1][INDEX(p, s)];)
     pos.key ^= zob_piece[(to & 7) - 1][INDEX(to, s)] ^ zob_piece[(p & 7) - 1][INDEX(p, s)];
     nnue_remove(p, s);
     nnue_add(to, s);
@@ -85,7 +87,7 @@ static inline void move_piece(int from, int to) {
     int p = pos.board[from], n = pos.slot[from], t = (p & 7) - 1;
     pos.board[from] = 0; pos.board[to] = (u8)p;
     pos.slot[to] = (u8)n; pos.list[p >> 3][n] = (u8)to;
-    pos.psq += psq[t][INDEX(p, to)] - psq[t][INDEX(p, from)];
+    PSQ(pos.psq += psq[t][INDEX(p, to)] - psq[t][INDEX(p, from)];)
     pos.key ^= zob_piece[t][INDEX(p, to)] ^ zob_piece[t][INDEX(p, from)];
     nnue_remove(p, from);
     nnue_add(p, to);
@@ -133,7 +135,7 @@ int pawn_defends(int s, int by) {
 int do_move(move_t m, struct undo *u) {
     int from = FROM(m), to = TO(m), flags = FLAGS(m), us = pos.side, them = us ^ 1;
     int piece = pos.board[from], up = us == WHITE ? 16 : -16;
-    u->key = pos.key; u->psq = pos.psq; u->phase = pos.phase;
+    u->key = pos.key; PSQ(u->psq = pos.psq; u->phase = pos.phase;)
     u->castle = pos.castle; u->ep = pos.ep; u->fifty = pos.fifty; u->captured = 0;
     key_history[history_n++ & 255] = pos.key;
     pos.fifty++;
@@ -141,7 +143,7 @@ int do_move(move_t m, struct undo *u) {
     if (flags & F_CAPTURE) {
         int at = flags == F_EP ? to - up : to;
         u->captured = pos.board[at]; u->slot = pos.slot[at];
-        pos.phase -= phase_of[u->captured & 7];
+        PSQ(pos.phase -= phase_of[u->captured & 7];)
         remove_piece(at);
         pos.fifty = 0;
     }
@@ -151,7 +153,7 @@ int do_move(move_t m, struct undo *u) {
         if (flags & F_PROMO) {
             int type = KNIGHT + (flags & 3);
             change_piece(to, type | us << 3);
-            pos.phase += phase_of[type];
+            PSQ(pos.phase += phase_of[type];)
         } else if (flags == F_DOUBLE) {
             int pawn = PAWN | them << 3;
             if ((!((to - 1) & 0x88) && pos.board[to - 1] == pawn) || (!((to + 1) & 0x88) && pos.board[to + 1] == pawn)) {
@@ -179,7 +181,7 @@ void undo_move(move_t m, const struct undo *u) {
     }
     move_piece(to, from);
     if (u->captured) restore_piece(u->captured, flags == F_EP ? to - (us == WHITE ? 16 : -16) : to, u->slot);
-    pos.key = u->key; pos.psq = u->psq; pos.phase = u->phase;
+    pos.key = u->key; PSQ(pos.psq = u->psq; pos.phase = u->phase;)
     pos.castle = u->castle; pos.ep = u->ep; pos.fifty = u->fifty;
     history_n--;
 }
@@ -216,6 +218,9 @@ __attribute__((cold)) int castling(void) {
     return sides;
 }
 
+#ifdef CHESS_HW
+SLOW
+#endif
 move_t *generate(move_t *out, int kinds) {
     const u8 *b = pos.board;
     int us = pos.side, up = us == WHITE ? 16 : -16, last = us == WHITE ? 0x70 : 0, home = us == WHITE ? 0x10 : 0x60;
@@ -294,7 +299,7 @@ int is_draw(void) {
 }
 void history_reset(void) { history_n = 0; }
 
-__attribute__((cold)) u64 compute_key(void) {
+SLOW u64 compute_key(void) {
     u64 k = zob_castle[pos.castle];
     for (int s = 0; s < 128; s++) if (!(s & 0x88) && pos.board[s]) k ^= zob_piece[(pos.board[s] & 7) - 1][INDEX(pos.board[s], s)];
     if (pos.ep) k ^= zob_ep[pos.ep & 7];
@@ -308,9 +313,10 @@ static int number(const char **f) {
     return v;
 }
 
-__attribute__((cold)) int set_fen(const char *f) {
+SLOW int set_fen(const char *f) {
     static const char names[] = " PNBRQK";
     u8 king[2] = {255, 255};
+    int phase = 0;
     u8 *raw = (u8 *)&pos;
     for (u32 i = 0; i < sizeof pos; i++) raw[i] = 0;
     history_reset();
@@ -330,12 +336,13 @@ __attribute__((cold)) int set_fen(const char *f) {
             if (type == PAWN && (rank == 0 || rank == 7)) return 0;
             if (pos.count[c] == 16) return 0;
             put_piece(type | c << 3, s);
-            pos.phase += phase_of[type];
+            phase += phase_of[type];
         }
         if (rank || file != 8 || king[0] == 255 || king[1] == 255) return 0;
         if (pass) f = p;
     }
-    if (pos.phase > 24 * 3) return 0;
+    if (phase > 24 * 3) return 0;
+    PSQ(pos.phase = (u16)phase;)
     while (*f == ' ') f++;
     if (*f != 'w' && *f != 'b') return 0;
     pos.side = *f++ == 'b';
@@ -374,7 +381,7 @@ int evaluate(void) {
 #endif
 }
 
-__attribute__((cold)) u64 perft(int depth) {
+SLOW u64 perft(int depth) {
     move_t list[256], *end = generate(list, GEN_ALL);
     struct undo u;
     u64 n = 0;

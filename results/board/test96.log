@@ -1,0 +1,22 @@
+DE10-Lite, image 96, 2026-12-31 04:15
+programming chess96_s4.sof
+engine loaded, network loaded
+bench 0 d2d4 18 130870
+bench 1 e2a6 -84 158419
+bench 2 b4f4 170 18843
+bench 3 c4c5 -105 90048
+bench 4 d7c8q 393 27075
+bench 5 c3d5 139 86253
+bench 6 a4a3 281 15447
+bench 7 f4e2 -91 41478
+bench total 568433 nodes 1139 ms
+bench depth 9: 8 of 8 positions equal the PC's; 568433 nodes in 1139 ms, 499063 per second
+perft 4 equal: perft 197281, published 197281
+perft 3 equal: perft 97862, published 97862
+perft 4 equal: perft 43238, published 43238
+perft 3 equal: perft 9467, published 9467
+perft 3 equal: perft 62379, published 62379
+perft 3 equal: perft 89890, published 89890
+random positions to depth 8: 300 of 300 equal the PC's (move, score and node count)
+68 s
+BOARD_TEST_PASS

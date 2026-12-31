@@ -1,0 +1,4 @@
+Network of 96 against 64 values per side: net_wide96.log and net_wide96b.log together, 1,000 different openings each, none shared.
+The rule set before the first game: keep it if all 4,000 games give at least +10 Elo and the 95% interval stays above zero.
+Pairs of games scoring 0, 0.5, 1, 1.5, 2: [137, 323, 636, 534, 370]
+Elo +59.4, 95% interval +50.4 to +68.4
